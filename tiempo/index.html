@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La naturaleza del tiempo · monografía interactiva</title>
+<meta name="description" content="Monografía interactiva de Gustavo Delgado Benítez: trece simuladores para entender por qué el tiempo no es un reloj único, de la entropía y la relatividad a los grafos causales. Lo comprobado y lo hipotético, separados.">
+<meta name="author" content="Gustavo Delgado Benítez">
+<meta property="og:type" content="article">
+<meta property="og:title" content="La naturaleza del tiempo · monografía interactiva">
+<meta property="og:description" content="Trece simuladores para entender por qué el tiempo no es un reloj único. De Gustavo Delgado Benítez (Divagancias).">
+<meta property="og:image" content="https://gdelgado11.github.io/divagancias/tiempo/og-tiempo.jpg">
+<meta property="og:url" content="https://gdelgado11.github.io/divagancias/tiempo/">
+<link rel="canonical" href="https://gdelgado11.github.io/divagancias/tiempo/">
+<meta name="twitter:image" content="https://gdelgado11.github.io/divagancias/tiempo/og-tiempo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg-deep: #070b14;
+    --bg-panel: #0f172a;
+    --bg-card: #131c33;
+    --bg-hover: #1e2947;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, monospace;
+    --sidebar-w: 260px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 5%, rgba(56, 189, 248, 0.07), transparent 35%),
+      radial-gradient(circle at 85% 95%, rgba(167, 139, 250, 0.07), transparent 40%),
+      linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+  }
+
+  /* Layout con barra lateral fija en escritorio y superior en móvil */
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  aside.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    background: rgba(10, 15, 29, 0.94);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 40;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .brand-kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .nav-link:hover {
+    color: #fff;
+    background: var(--bg-hover);
+    border-color: var(--border);
+  }
+
+  .nav-link.active {
+    color: #fff;
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+    font-weight: 600;
+  }
+
+  .nav-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 6px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.45;
+  }
+
+  .sidebar-footer strong { color: var(--text-muted); }
+
+  /* Contenido principal */
+  main.content {
+    flex: 1;
+    margin-left: var(--sidebar-w);
+    padding: 36px 40px 80px 40px;
+    max-width: 1220px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  @media (max-width: 980px) {
+    .app-shell { flex-direction: column; }
+    aside.sidebar {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: auto;
+      padding: 12px 16px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+    }
+    .brand { border-bottom: none; margin-bottom: 0; padding-bottom: 0; flex-shrink: 0; }
+    .brand-title { font-size: 0.9rem; white-space: nowrap; }
+    .nav-links { flex-direction: row; flex-wrap: nowrap; gap: 6px; }
+    .nav-link { white-space: nowrap; padding: 6px 10px; font-size: 12px; }
+    .sidebar-footer { display: none; }
+    main.content { margin-left: 0; padding: 20px 16px 60px 16px; gap: 36px; }
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(19, 28, 51, 0.85));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 34px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: inline-block;
+  }
+
+  h1 {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #fff;
+    line-height: 1.18;
+    margin-bottom: 12px;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.02rem;
+    max-width: 780px;
+  }
+
+  .hero-refs {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ref-pill {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    background: rgba(7, 11, 20, 0.7);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .ref-pill strong { color: #fff; }
+
+  /* Secciones */
+  section.chapter {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-margin-top: 28px;
+  }
+
+  @media (max-width: 640px) {
+    section.chapter { padding: 20px 18px; }
+  }
+
+  .chapter-head {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .chapter-head h2 {
+    font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.015em;
+  }
+
+  .chapter-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-deep);
+    color: var(--cyan);
+  }
+
+  .chapter-tag.amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+  .chapter-tag.violet { color: var(--violet); border-color: rgba(167, 139, 250, 0.35); }
+  .chapter-tag.emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+
+  p.lead {
+    color: #cbd5e1;
+    font-size: 0.96rem;
+  }
+
+  p.lead strong { color: #fff; }
+
+  .callout {
+    background: rgba(251, 191, 36, 0.07);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-left: 4px solid var(--amber);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    color: #e2e8f0;
+  }
+
+  .callout-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* Tarjetas de simulación / Canvas */
+  .lab-box {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-toolbar {
+    background: #0b1120;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .lab-title {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: var(--border-bright);
+  }
+
+  .btn.active {
+    background: var(--cyan);
+    color: #070b14;
+    border-color: var(--cyan);
+  }
+
+  .btn.amber.active { background: var(--amber); border-color: var(--amber); color: #070b14; }
+  .btn.violet.active { background: var(--violet); border-color: var(--violet); color: #070b14; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .slider-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  input[type="range"] {
+    accent-color: var(--cyan);
+    cursor: pointer;
+    width: 120px;
+  }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 310px;
+  }
+
+  .canvas-stage.tall { height: 460px; }
+
+  .canvas-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .lab-footer {
+    background: #0b1120;
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .lab-footer strong { color: #fff; }
+
+  /* Tablas */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  thead th {
+    background: #090e1c;
+    color: #fff;
+    padding: 11px 14px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.015); }
+  tbody tr.row-active td { background: rgba(56, 189, 248, 0.1); color: #fff; }
+  tbody tr.clickable { cursor: pointer; transition: background 0.15s ease; }
+  tbody tr.clickable:hover td { background: var(--bg-hover); }
+
+  /* Grid de 3 pilares cuánticos */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .pillar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pillar-card h3 {
+    font-size: 0.98rem;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pillar-card p {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+  }
+
+  /* Grid Holarquía (Canvas + Inspector) */
+  .holarchy-grid {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 18px;
+  }
+
+  @media (max-width: 1120px) {
+    .holarchy-grid { grid-template-columns: 1fr; }
+  }
+
+  .inspector-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .insp-status {
+    background: rgba(7, 11, 20, 0.7);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cyan);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .insp-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .insp-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+  }
+
+  .insp-p { font-size: 0.84rem; color: var(--text-muted); }
+
+  .eq-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-align: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--border);
+    background: rgba(7, 11, 20, 0.8);
+    color: var(--cyan);
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hover-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(10, 15, 30, 0.95);
+    border: 1px solid var(--cyan);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    color: #fff;
+    transform: translate(-50%, -125%);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .hover-tooltip.visible { opacity: 1; }
+  .hover-tooltip span { display: block; font-size: 10px; font-family: var(--font-mono); color: var(--cyan); }
+
+  /* Diagrama SVG Flujo Solar */
+  .svg-card {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .svg-card svg { width: 100%; height: auto; display: block; }
+
+  /* ===== Ampliaciones ===== */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .stat-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-dim); }
+  .stat-val { font-size: 1.05rem; font-weight: 700; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--font-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
+  .chip.on { color: var(--emerald); border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); }
+  .chip.part { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.08); }
+  .chip.off { color: var(--text-dim); text-decoration: line-through; opacity: 0.7; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  .note { font-size: 0.84rem; color: var(--text-muted); }
+  .note strong { color: #e2e8f0; }
+  .btn.sm { padding: 5px 10px; font-size: 11.5px; }
+  .btn.emerald.active { background: var(--emerald); border-color: var(--emerald); color: #070b14; }
+
+  .lab-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .myth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .myth-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; transition: border-color .2s ease, transform .2s ease; }
+  .myth-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+  .myth-card .myth-k { font-family: var(--font-mono); font-size: 10.5px; color: var(--amber); text-transform: uppercase; letter-spacing: .08em; }
+  .myth-card h3 { font-size: 1rem; color: #fff; }
+  .myth-card p { font-size: .85rem; color: var(--text-muted); }
+  .myth-card .myth-go { font-family: var(--font-mono); font-size: 11px; color: var(--cyan); margin-top: auto; }
+
+  .deck { max-width: 420px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 18px 10px; min-height: 100px; }
+  .pcard { width: 44px; height: 62px; border-radius: 7px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; line-height: 1.05; box-shadow: 0 2px 6px rgba(0,0,0,.35); transition: background .3s ease, color .3s ease, transform .3s ease; }
+  .pcard small { font-size: 13px; }
+  .pcard.red { color: #e11d48; }
+  .pcard.black { color: #0f172a; }
+  .deck.view-color .pcard.red { background: #e11d48; color: transparent; }
+  .deck.view-color .pcard.black { background: #1e293b; color: transparent; border: 1px solid #475569; }
+  .deck.view-num .pcard { color: #0f172a; }
+  .deck.view-num .pcard small { visibility: hidden; }
+  .deck.view-suit .pcard { font-size: 0; }
+  .deck.view-suit .pcard small { font-size: 22px; }
+
+  .range-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .range-row .slider-group input[type="range"] { width: 160px; }
+
+  dl.glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  dl.glossary div { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  dl.glossary dt { color: #fff; font-weight: 700; font-size: .92rem; }
+  dl.glossary dd { color: var(--text-muted); font-size: .84rem; margin-top: 3px; }
+
+  ol.refs { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--text-muted); font-size: .88rem; }
+  ol.refs a { color: var(--cyan); }
+  ol.refs em { color: #e2e8f0; }
+
+  .path-line { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+  .path-line b { color: #fff; font-weight: 600; }
+  .mini-tip { position: absolute; pointer-events: none; background: rgba(10,15,30,.95); border: 1px solid var(--border-bright); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; color: #fff; opacity: 0; transition: opacity .15s; z-index: 10; max-width: 260px; }
+  .mini-tip.visible { opacity: 1; }
+  .canvas-stage.mid { height: 380px; }
+  .canvas-stage.short { height: 240px; }
+  .eq-big { font-family: var(--font-mono); font-size: 13px; color: var(--cyan); background: rgba(7,11,20,.8); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px; text-align: center; }
+  .corr { background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.28); border-left: 4px solid var(--emerald); border-radius: 12px; padding: 12px 16px; font-size: .9rem; color: #e2e8f0; }
+  .corr .callout-title { color: var(--emerald); }
+  #canvasWCausal,#canvasHolarchy{touch-action:none}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Índice de la monografía">
+    <div>
+      <div class="brand">
+        <div class="brand-kicker">Monografía Interactiva</div>
+        <div class="brand-title">La Naturaleza del Tiempo</div>
+      </div>
+      <nav class="nav-links" id="sideNav">
+        <a href="#sec1" class="nav-link active"><span class="nav-num">01</span>Mitos y Entropía</a>
+        <a href="#sec2" class="nav-link"><span class="nav-num">02</span>Relatividad y Conos de Luz</a>
+        <a href="#sec3" class="nav-link"><span class="nav-num">03</span>Aristóteles, Newton, Einstein</a>
+        <a href="#sec4" class="nav-link"><span class="nav-num">04</span>Gravedad Cuántica</a>
+        <a href="#sec5" class="nav-link"><span class="nav-num">05</span>Hipergrafo y Causalidad</a>
+        <a href="#sec6" class="nav-link"><span class="nav-num">06</span>Holarquía Drill-Down / Up</a>
+        <a href="#sec7" class="nav-link"><span class="nav-num">07</span>Tiempo Térmico e Ignorancia</a>
+        <a href="#sec8" class="nav-link"><span class="nav-num">08</span>Energía, Barreras y Vida</a>
+        <a href="#sec9" class="nav-link"><span class="nav-num">09</span>Huellas y Cerebro</a>
+        <a href="#sec10" class="nav-link"><span class="nav-num">10</span>Conclusiones y Glosario</a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <strong>Vídeo base:</strong> <em>The simplest explanation of why time doesn't exist</em> (canal Homo Deus: Ciencia y Futuro).<br>
+      <strong>Libros:</strong> Carlo Rovelli, <em>El orden del tiempo</em>; Sean Carroll, <em>Desde la eternidad hasta hoy</em>.
+    </div>
+  </aside>
+
+  <main class="content">
+
+    <header class="hero">
+      <span class="kicker">Monografía interactiva · Gustavo Delgado Benítez · Divagancias</span>
+      <h1>La Naturaleza del Tiempo: De la Termodinámica a la Holarquía de Grafos</h1>
+      <p>Un recorrido interactivo por cómo la física moderna desmonta la idea de un reloj cósmico universal. Empieza en la simetría microscópica de las partículas y pasa por los conos de luz relativistas, las redes de espín sin tiempo, los hipergrafos que se reescriben y generan causalidad, la emergencia multiescala en grafos anidados, el tiempo térmico, las barreras de entropía y el cerebro como máquina del tiempo. El hilo conductor, que es una síntesis propia (unir las redes de espín, los hipergrafos de Wolfram y los holones de Koestler no es una teoría publicada): <strong style="color:#fff">casi todo lo que llamamos «tiempo» acaba siendo una estructura de relaciones, es decir, un grafo.</strong></p>
+      <p style="font-size:.9rem;color:#94a3b8;max-width:62rem">Elaboración propia de Gustavo Delgado Benítez (diciembre de 2026), divulgación personal no revisada por pares. Parte del vídeo «The simplest explanation of why time doesn't exist» (canal Homo Deus: Ciencia y Futuro) y de los libros de Carlo Rovelli y Sean Carroll. Las ideas son de sus autores; los simuladores, las analogías propias y los errores, míos. Lo que es hipótesis o interpretación está marcado como tal. Canal: <a href="https://www.youtube.com/@Divagancias" style="color:#7dd3fc">youtube.com/@Divagancias</a>.</p>
+      <div class="hero-refs">
+        <span class="ref-pill"><strong>Ancla del vídeo:</strong> minuto 08:44 (simetría temporal)</span>
+        <span class="ref-pill"><strong>Carlo Rovelli:</strong> gravedad cuántica relacional</span>
+        <span class="ref-pill"><strong>Sean Carroll:</strong> flecha de la entropía</span>
+        <span class="ref-pill"><strong>Stephen Wolfram:</strong> hipergrafos y grafo causal</span>
+        <span class="ref-pill"><strong>10 secciones · 13 simuladores</strong></span>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1 -->
+    <section class="chapter" id="sec1">
+      <div class="chapter-head">
+        <h2>1. Los 4 Mitos del Tiempo y la Flecha Termodinámica</h2>
+        <span class="chapter-tag amber">Clausius · Boltzmann</span>
+      </div>
+      <p class="lead">Nuestra intuición atribuye al tiempo cuatro propiedades que parecen indiscutibles. La física de los dos últimos siglos las ha ido desmontando una a una. En las ecuaciones fundamentales, el tiempo se fragmenta, se curva, pierde su dirección y, según algunas propuestas de gravedad cuántica, en el nivel más profundo desaparece. Cada tarjeta lleva a la sección donde cae ese mito.</p>
+
+      <div class="myth-grid">
+        <a class="myth-card" href="#sec2">
+          <span class="myth-k">Mito 1 · Unicidad</span>
+          <h3>Un solo reloj cósmico</h3>
+          <p>No existe un tiempo maestro fundamental (en cosmología se usa uno por convención). Cada observador tiene su <strong>tiempo propio (τ)</strong>, que depende de su trayectoria.</p>
+          <span class="myth-go">Lo refuta: Relatividad →</span>
+        </a>
+        <a class="myth-card" href="#sec2">
+          <span class="myth-k">Mito 2 · Uniformidad</span>
+          <h3>Un ritmo constante</h3>
+          <p>El ritmo de un reloj depende de la gravedad y de la velocidad. En la montaña el tiempo pasa más deprisa que en el valle.</p>
+          <span class="myth-go">Lo refuta: Relatividad general →</span>
+        </a>
+        <a class="myth-card" href="#sec2">
+          <span class="myth-k">Mito 3 · Presente global</span>
+          <h3>Un «ahora» compartido</h3>
+          <p>La simultaneidad depende del observador. «Este instante en todo el universo» no tiene significado físico.</p>
+          <span class="myth-go">Lo refuta: Relatividad especial →</span>
+        </a>
+        <a class="myth-card" href="#sec1b">
+          <span class="myth-k">Mito 4 · Dirección</span>
+          <h3>El pasado es distinto del futuro</h3>
+          <p>Las leyes elementales son reversibles. La asimetría solo surge, estadísticamente, al crecer la entropía.</p>
+          <span class="myth-go">Lo refuta: Termodinámica estadística ↓</span>
+        </a>
+      </div>
+
+      <p class="lead" id="sec1b">El estudio de las máquinas de vapor llevó a <strong>Sadi Carnot</strong> y <strong>Rudolf Clausius</strong> a formular la <strong>entropía</strong> y la <strong>Segunda Ley</strong>: en un sistema aislado la entropía nunca disminuye (<em>ΔS ≥ 0</em>). Es la única ley clásica que prohíbe ciertos procesos invertidos, como que el calor pase solo de lo frío a lo caliente o que un vaso roto se recomponga. <strong>Ludwig Boltzmann</strong> descubrió su origen: <em>S = k<sub>B</sub> · ln W</em>, donde <em>W</em> es el número de <strong>microestados</strong> (posiciones y velocidades exactas de los átomos) compatibles con lo que vemos a gran escala. No hay ninguna fuerza que empuje al caos. Simplemente, las configuraciones desordenadas son abrumadoramente más numerosas. El simulador siguiente cuenta esos microestados.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 1 · CONTAR MICROESTADOS (S = k<sub>B</sub> ln W)</div>
+          <div class="controls-row">
+            <label class="slider-group">Partículas N: <input type="range" id="msN" min="4" max="200" value="20"><span id="msNVal">20</span></label>
+            <label class="slider-group">En la mitad izquierda k: <input type="range" id="msK" min="0" max="20" value="20"><span id="msKVal">20</span></label>
+          </div>
+        </div>
+        <div class="canvas-stage short"><canvas id="canvasMicro"></canvas></div>
+        <div class="lab-body">
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">Microestados W(k)</div><div class="stat-val" id="msW">1</div><div class="stat-sub">formas de elegir qué k partículas están a la izquierda</div></div>
+            <div class="stat"><div class="stat-label">Entropía S / k<sub>B</sub></div><div class="stat-val" id="msS">0</div><div class="stat-sub">ln W</div></div>
+            <div class="stat"><div class="stat-label">Probabilidad de este macroestado</div><div class="stat-val" id="msP">—</div><div class="stat-sub">W(k) / 2ᴺ</div></div>
+            <div class="stat"><div class="stat-label">Cerca de la mitad (±5 %)</div><div class="stat-val" id="msBand">—</div><div class="stat-sub">fracción de todos los microestados</div></div>
+          </div>
+          <p class="note">Sube N y mira cómo la campana se estrecha: con unas pocas partículas, encontrarlas todas a la izquierda es raro pero posible; con 200 la probabilidad es de 10⁻⁶⁰. Un vaso de agua tiene unas 10²⁵ moléculas. Por eso nunca vemos el gas volver solo a una esquina, aunque ninguna ley lo prohíbe.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Referencia destacada · Minuto 08:44</div>
+        Si se graba el choque de partículas microscópicas y se reproduce al revés, sigue cumpliendo exactamente las mismas ecuaciones. La flecha del tiempo no está escrita en las partículas individuales. Aparece al combinar dos cosas: nuestra <strong>«mirada desenfocada» (<em>coarse-graining</em>)</strong>, que agrupa billones de átomos en temperatura y presión, y la hipótesis, que es la que mejor encaja con los datos aunque sigue abierta, de que el universo empezó, hace unos 13.800 millones de años, en un estado extraordinariamente improbable de <strong>muy baja entropía</strong>.
+      </div>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 2 · GAS REVERSIBLE Y COARSE-GRAINING</div>
+          <div class="controls-row">
+            <button class="btn active" id="btnGasFwd">▶ Avanzar (+t)</button>
+            <button class="btn amber" id="btnGasRev">◀ Invertir velocidades (−t)</button>
+            <button class="btn" id="btnGasReset">↺ Estado ordenado</button>
+            <label class="slider-group">Desenfoque: <input type="range" id="sliderBlur" min="1" max="8" value="3"><span id="blurVal">6×3</span></label>
+          </div>
+        </div>
+        <div class="canvas-stage"><canvas id="canvasEntropy"></canvas></div>
+        <div class="lab-footer">
+          <span>Dirección: <strong id="gasDirLabel">Hacia delante (+t)</strong></span>
+          <span>A la izquierda: <strong id="gasLeft">70/70</strong></span>
+          <span>Entropía de celdas (S): <strong id="gasEntropyVal">0.00</strong></span>
+          <span>Estado: <strong id="gasStateLabel">Baja entropía (ordenado)</strong></span>
+        </div>
+      </div>
+      <p class="note"><strong>Pruébalo:</strong> deja que el gas se reparta, pulsa «Invertir velocidades» y verás cómo las partículas vuelven exactamente a la izquierda y la entropía baja. La dinámica de cada partícula es perfectamente reversible. Lo que no es reversible en la práctica es <em>preparar</em> esa inversión: exige conocer y controlar cada velocidad, justo la información que el desenfoque tira. Cambia el desenfoque y verás que la entropía medida depende del tamaño de la rejilla, es decir, de qué variables decide mirar el observador.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Ley / Marco físico</th><th>¿Distingue pasado de futuro?</th><th>Motivo físico fundamental</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Mecánica de Newton</strong> (<em>F = ma</em>)</td><td>No (reversible)</td><td>Invertir el tiempo y las velocidades deja válidas las trayectorias.</td></tr>
+            <tr><td><strong>Electromagnetismo de Maxwell</strong></td><td>No (reversible)</td><td>Las ondas electromagnéticas obedecen ecuaciones simétricas en <em>t</em>.</td></tr>
+            <tr><td><strong>Relatividad general</strong></td><td>No (reversible)</td><td>Las ecuaciones de Einstein admiten la solución invertida en el tiempo.</td></tr>
+            <tr><td><strong>Mecánica cuántica</strong> (Schrödinger)</td><td>No (reversible)</td><td>La evolución unitaria conserva la información y es invertible.<sup>*</sup></td></tr>
+            <tr><td><strong>Segunda Ley (Termodinámica)</strong></td><td><strong>Sí (irreversible, ΔS ≥ 0)</strong></td><td>Estadística: hay muchísimos más microestados desordenados que ordenados.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><sup>*</sup> Matiz técnico: la interacción nuclear débil viola la simetría CP y, por el teorema CPT, también la simetría temporal (medido directamente en kaones y mesones B). Es un efecto minúsculo que no explica la flecha del tiempo que vivimos, y Rovelli lo descarta como su origen.</p>
+    </section>
+
+    <!-- SECCIÓN 2 -->
+    <section class="chapter" id="sec2">
+      <div class="chapter-head">
+        <h2>2. Relatividad y el Fin del «Ahora» Global</h2>
+        <span class="chapter-tag">Albert Einstein</span>
+      </div>
+      <p class="lead">Einstein unió espacio y tiempo en una sola estructura geométrica dinámica: el <strong>espacio-tiempo</strong>. El tiempo deja de ser un parámetro externo rígido y pasa a ser una magnitud elástica que depende de dos cosas: la <strong>gravedad</strong> (cuanto más cerca de una masa, más lento va el reloj) y la <strong>velocidad relativa</strong> (cuanto más rápido te mueves respecto a otro, más lento va tu reloj visto por él). No es una ilusión de los relojes: lo que se ralentiza es el tiempo mismo, y se mide a diario.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 3 · LABORATORIO DE RELOJES (GRAVEDAD vs. VELOCIDAD)</div>
+          <div class="controls-row" id="clockPresets">
+            <button class="btn sm" data-p="mont">Montaña 1.000 m</button>
+            <button class="btn sm" data-p="ever">Everest</button>
+            <button class="btn sm" data-p="plane">Avión</button>
+            <button class="btn sm" data-p="iss">ISS</button>
+            <button class="btn sm active" data-p="gps">Satélite GPS</button>
+            <button class="btn sm" data-p="muon">Muón atmosférico</button>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="range-row">
+            <label class="slider-group">Altura: <input type="range" id="clkH" min="0" max="1000" value="0"><span id="clkHVal">0 m</span></label>
+            <label class="slider-group">Velocidad: <input type="range" id="clkV" min="0" max="1000" value="0"><span id="clkVVal">0 m/s</span></label>
+          </div>
+        </div>
+        <div class="canvas-stage short"><canvas id="canvasClocks"></canvas></div>
+        <div class="lab-body">
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">Efecto gravitatorio</div><div class="stat-val" id="clkG">—</div><div class="stat-sub">adelanto por estar más alto</div></div>
+            <div class="stat"><div class="stat-label">Efecto de la velocidad</div><div class="stat-val" id="clkK">—</div><div class="stat-sub">retraso por moverse</div></div>
+            <div class="stat"><div class="stat-label">Balance por día</div><div class="stat-val" id="clkNet">—</div><div class="stat-sub" id="clkNetSub">respecto a un reloj en el suelo</div></div>
+            <div class="stat"><div class="stat-label">Factor de Lorentz γ</div><div class="stat-val" id="clkGamma">1</div><div class="stat-sub" id="clkGammaSub">1 s viajero = γ s en tierra</div></div>
+          </div>
+          <p class="note">Fórmulas: gravitatoria <em>ΔT/T = GM(1/R − 1/r)/c²</em>; velocidad <em>1 − 1/γ</em>, con <em>γ = 1/√(1 − v²/c²)</em>. Se ignora la rotación de la Tierra. El caso GPS sale en +38 µs/día: si no se corrigiera, el error de posición crecería unos 11 km al día.</p>
+        </div>
+      </div>
+
+      <h3 style="color:#fff; font-size:1.08rem;">2.1 Conos de luz y causalidad</h3>
+      <p class="lead">Como nada viaja más rápido que la luz, la relatividad sustituye el «ahora simultáneo» por una <strong>estructura causal</strong>. Dado un suceso («aquí y ahora»), el universo se divide en tres regiones: el <strong>cono pasado</strong> (lo que pudo influirnos), el <strong>cono futuro</strong> (lo que podemos influir) y una amplia región <strong>«en otra parte»</strong>, que no es ni antes ni después. Cerca de un agujero negro los conos se inclinan hasta que todos los futuros apuntan hacia dentro.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 4 · CONOS DE LUZ E INCLINACIÓN GRAVITATORIA</div>
+          <div class="controls-row">
+            <label class="slider-group">Masa / gravedad cercana: <input type="range" id="sliderGravity" min="0" max="100" value="15"><span id="gravVal">15%</span></label>
+          </div>
+        </div>
+        <div class="canvas-stage"><canvas id="canvasLightCone"></canvas></div>
+        <div class="lab-footer">
+          <span>Régimen: <strong id="coneRegime">Espacio casi plano</strong></span>
+          <span>Inclinación del cono: <strong id="coneAngle">7°</strong></span>
+          <span>Destino del futuro: <strong id="coneDest">Vertical (+t)</strong></span>
+        </div>
+      </div>
+      <p class="note">Representación ilustrativa: el ángulo no es una magnitud física calculada, sino una forma visual de mostrar cómo la curvatura orienta los futuros posibles hacia la masa.</p>
+
+      <h3 style="color:#fff; font-size:1.08rem;">2.2 La paradoja del hermano en Próxima b</h3>
+      <p class="lead">Tu hermano está en Próxima b, a 4,24 años luz. ¿Qué está haciendo «ahora»? La relatividad responde que no hay una única respuesta. Todos los sucesos de su vida dentro de una franja de ±4,24 años están «en otra parte» respecto a ti: ninguna señal puede unirlos contigo. Además, el corte que cada observador llama «ahora» (su <strong>plano de simultaneidad</strong>) se inclina con la velocidad. Muévete y cambia qué suceso de allí es «simultáneo» al tuyo.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 5 · DIAGRAMA DE MINKOWSKI TIERRA – PRÓXIMA b</div>
+          <div class="controls-row" id="proxPresets">
+            <button class="btn sm active" data-b="0">En reposo</button>
+            <button class="btn sm" data-b="4.67e-9">Caminando</button>
+            <button class="btn sm" data-b="1.11e-7">Coche 120 km/h</button>
+            <button class="btn sm" data-b="2.55e-5">ISS</button>
+            <button class="btn sm" data-b="6.4e-4">Sonda Parker</button>
+            <button class="btn sm" data-b="0.01">1 % de c</button>
+            <button class="btn sm" data-b="0.1">10 % de c</button>
+            <button class="btn sm" data-b="0.5">50 % de c</button>
+          </div>
+        </div>
+        <div class="canvas-stage mid"><canvas id="canvasProxima"></canvas></div>
+        <div class="lab-footer">
+          <span>Velocidad: <strong id="proxV">0</strong></span>
+          <span>Tu «ahora» en Próxima b se desplaza: <strong id="proxShift">0 s</strong></span>
+          <span>Franja «en otra parte»: <strong>±4,24 años</strong></span>
+        </div>
+      </div>
+      <div class="corr">
+        <div class="callout-title">Cuánto se mueve tu «ahora»</div>
+        El desplazamiento es <em>v·d/c²</em>, y caminando (1,4 m/s) sale <strong>unos 0,6 segundos</strong>. Hacen falta velocidades del orden del 1 % de la luz para llegar a dos semanas. Lo que es enorme, y es el punto de Rovelli, es la <strong>franja de ±4,24 años</strong> de sucesos que no son ni pasado ni futuro: el «presente extendido».
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fenómeno / Experimento</th><th>Causa relativista</th><th>Efecto observado</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Montaña vs. valle</strong></td><td>Dilatación gravitatoria</td><td>Un reloj a nivel del mar atrasa respecto a uno en la cima. Con relojes ópticos se mide la diferencia con solo 33 cm de altura (NIST, 2010).</td></tr>
+            <tr><td><strong>Muones atmosféricos</strong></td><td>Dilatación por velocidad</td><td>Viven 2,2 µs en reposo; a 0,998 c su reloj va ~16 veces más lento: recorren de media unos 10 km en lugar de 0,66 km, así que una parte apreciable de los que nacen a 15 km llega al suelo.</td></tr>
+            <tr><td><strong>Hafele–Keating (1971, publicado en 1972)</strong></td><td>Velocidad + gravedad</td><td>Relojes atómicos dieron la vuelta al mundo en aviones comerciales y volvieron desfasados en lo que predecía la relatividad, dentro del margen de error (decenas de nanosegundos).</td></tr>
+            <tr><td><strong>Satélites GPS</strong></td><td>Velocidad + gravedad</td><td>+45,7 µs/día por gravedad, −7,2 µs/día por velocidad: unos +38 µs/día que se corrigen de fábrica.</td></tr>
+            <tr><td><strong>Horizonte de sucesos</strong></td><td>Curvatura extrema</td><td>Los conos de luz apuntan todos hacia dentro: el centro deja de ser un lugar y pasa a ser el futuro.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3 -->
+    <section class="chapter" id="sec3">
+      <div class="chapter-head">
+        <h2>3. Aristóteles vs. Newton y la Síntesis de Einstein</h2>
+        <span class="chapter-tag violet">Historia de la Física</span>
+      </div>
+      <p class="lead">El debate es antiguo. Para <strong>Aristóteles</strong>, el tiempo es la <em>medida del cambio</em>: si nada cambiara, no habría tiempo. Para <strong>Newton</strong>, existe un tiempo <em>absoluto, verdadero y matemático</em> que fluye por sí mismo aunque el universo esté vacío. Parecían visiones irreconciliables. Rovelli lo interpreta así: la relatividad general da la razón a los dos de un modo inesperado: <strong>sí hay algo además de las cosas</strong> (el campo gravitatorio, como quería Newton), <strong>pero ese algo es también una cosa física</strong> que vibra, se curva y no tiene un ritmo uniforme (como sugiere Aristóteles, el tiempo vuelve a ser relación entre entidades).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pensador</th><th>¿Qué es el tiempo?</th><th>¿Existe sin cosas que cambien?</th><th>Analogía clave</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Aristóteles</strong></td><td>La <em>medida del cambio</em>, siempre relativa al movimiento.</td><td>No. Sin cambio no hay tiempo.</td><td>El giro de los astros o el ritmo de un reloj.</td></tr>
+            <tr><td><strong>Isaac Newton</strong></td><td>Un contenedor <em>absoluto, verdadero y matemático</em>.</td><td>Sí. Fluye en un universo vacío.</td><td>Un escenario rígido e invisible.</td></tr>
+            <tr><td><strong>Albert Einstein</strong></td><td>Un aspecto del <em>campo gravitatorio</em> (espacio-tiempo curvo).</td><td>El propio campo es una entidad física.</td><td>Un tejido elástico que se deforma con la masa.</td></tr>
+            <tr><td><strong>Gravedad cuántica</strong> (Rovelli)</td><td>Propuesta, sin comprobar: ese campo también es cuántico, granular, indeterminado y relacional.</td><td>No hay escenario: solo relaciones entre cuantos.</td><td>Una red de nodos sin fondo (§4–§5).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4 -->
+    <section class="chapter" id="sec4">
+      <div class="chapter-head">
+        <h2>4. Mecánica Cuántica y Gravedad Cuántica (Un Mundo sin Tiempo)</h2>
+        <span class="chapter-tag emerald">Rovelli · Wheeler · DeWitt</span>
+      </div>
+      <p class="lead">La relatividad general no incorpora la mecánica cuántica. Cuando se intenta unirlas en una <strong>gravedad cuántica</strong>, la línea temporal continua, según las principales propuestas, no sobrevive a tres propiedades cuánticas. Ninguna de ellas está comprobada todavía. La expresión más célebre es la <strong>ecuación de Wheeler–DeWitt</strong> (<em>Ĥ|Ψ⟩ = 0</em>), que describe la función de onda del universo entero y en la que <strong>no aparece la variable t</strong>. Es la ecuación de partida de la gravedad cuántica canónica; no está comprobada y su interpretación se sigue debatiendo (el llamado «problema del tiempo»). Eso no significa que el universo esté congelado. Significa que el cambio no se mide contra un reloj exterior, sino como la variación de unas variables físicas respecto a otras.</p>
+
+      <div class="pillars-grid">
+        <div class="pillar-card"><h3>⚛️ 1. Granularidad</h3><p>Se espera, aunque no está demostrado, que por debajo del <strong>tiempo de Planck</strong> (~5,39 × 10⁻⁴⁴ s) la idea de un instante continuo deje de ser fiable. En la gravedad cuántica de bucles lo que se cuantiza son el área y el volumen.</p></div>
+        <div class="pillar-card"><h3>🎲 2. Indeterminación</h3><p>Se propone que la geometría pueda estar en <strong>superposición cuántica</strong> (especulativo). En el laboratorio ya se han hecho experimentos donde el orden entre dos operaciones («A antes que B») queda indefinido, pero sin gravedad de por medio.</p></div>
+        <div class="pillar-card"><h3>🔗 3. Relacionalidad</h3><p>Para Rovelli, las propiedades solo toman valor en la <strong>interacción</strong> entre sistemas. No hay propiedades absolutas aisladas, sino correlaciones.</p></div>
+      </div>
+
+      <div class="eq-big">Ecuación habitual con reloj externo: &nbsp; i ħ ∂Ψ/∂t = ĤΨ. &nbsp;Propuesta de partida de la gravedad cuántica canónica: &nbsp; Ĥ |Ψ⟩ = 0 &nbsp;(sin t)</div>
+
+      <p class="lead">Si quitamos la <em>t</em> externa, el universo fundamental deja de ser una película proyectada sobre un fondo. Pasa a ser una <strong>red discreta de relaciones</strong>, un grafo. Hay tres maneras de dibujarlo, y cada una le da un papel distinto al tiempo:</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 6 · ESTRUCTURAS RELACIONALES SIN VARIABLE t</div>
+          <div class="controls-row" id="quantumTabs">
+            <button class="btn violet active" data-qmode="spin">a) Red de espín (Rovelli)</button>
+            <button class="btn violet" data-qmode="hyper">b) Hipergrafo (Wolfram)</button>
+            <button class="btn violet" data-qmode="dag">c) Grafo causal (DAG)</button>
+          </div>
+        </div>
+        <div class="canvas-stage"><canvas id="canvasQuantum"></canvas></div>
+        <div class="lab-footer">
+          <span>Modelo: <strong id="qModelName">Red de espín (grafo)</strong></span>
+          <span>Relación: <strong id="qModelRel">Aristas binarias = superficies compartidas</strong></span>
+          <span>Tiempo: <strong id="qModelTime">Transiciones locales (espuma de espín)</strong></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Característica</th><th>Red de espín (Rovelli)</th><th>Hipergrafo (Wolfram)</th><th>Holarquía anidada (modelo ilustrativo propio)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Unidad básica</strong></td><td>Nodos = cuantos de volumen; aristas = superficies de contacto.</td><td>Nodos e hiperaristas que enlazan 2, 3 o más elementos.</td><td><em>Holones</em>: subgrafos encapsulados que actúan como un nodo.</td></tr>
+            <tr><td><strong>¿Qué es el espacio?</strong></td><td>La red misma: el espacio no contiene a la red, <em>es</em> la red.</td><td>El límite a gran escala de millones de hiperaristas.</td><td>Lo que aparece al hacer <em>coarse-graining</em>.</td></tr>
+            <tr><td><strong>¿Qué es el tiempo?</strong></td><td>Transiciones locales entre redes (<em>espuma de espín</em>).</td><td>El grafo causal de las reescrituras (§5).</td><td>Una propiedad que emerge al alejar la lupa (§6).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5 -->
+    <section class="chapter" id="sec5">
+      <div class="chapter-head">
+        <h2>5. El Hipergrafo que se Reescribe: Espacio, Tiempo y Causalidad</h2>
+        <span class="chapter-tag emerald">Stephen Wolfram · Física computacional</span>
+      </div>
+      <p class="lead">En el modelo de Wolfram, el universo es un hipergrafo al que se aplica una y otra vez una <strong>regla de reescritura</strong> local. Cada vez que la regla encuentra un fragmento que encaja, lo sustituye por otro: eso es un <strong>evento</strong>. Si un evento usa una relación que creó otro evento anterior, entre los dos hay una <strong>dependencia causal</strong>. Todas esas dependencias forman el <strong>grafo causal</strong>, un DAG (grafo dirigido acíclico). Es una propuesta, no un resultado aceptado: no ha hecho predicciones comprobables y muchos físicos la miran con escepticismo. Su idea clave: <strong>el espacio sería el hipergrafo, y el tiempo, el grafo causal</strong>. No hay un reloj que avance; hay eventos que dependen unos de otros.</p>
+
+      <div class="eq-big">Regla canónica: { {x, y}, {x, z} } &nbsp;→&nbsp; { {x, z}, {x, w}, {y, w}, {z, w} } &nbsp;&nbsp;(w = nodo nuevo)</div>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 7 · REESCRITURA DE HIPERGRAFO Y GRAFO CAUSAL</div>
+          <div class="controls-row">
+            <button class="btn emerald" id="wStep">＋ Una generación</button>
+            <button class="btn" id="wAuto">▶ Automático</button>
+            <button class="btn" id="wReset">↺ Reiniciar</button>
+          </div>
+        </div>
+        <div class="two-col" style="padding:12px 12px 0 12px;">
+          <div class="lab-box" style="border-color:rgba(148,163,184,.12)">
+            <div class="lab-footer" style="border-top:none;border-bottom:1px solid var(--border)"><span><strong>Espacio</strong> · hipergrafo en el corte «ahora»</span></div>
+            <div class="canvas-stage mid"><canvas id="canvasWSpace"></canvas></div>
+          </div>
+          <div class="lab-box" style="border-color:rgba(148,163,184,.12)">
+            <div class="lab-footer" style="border-top:none;border-bottom:1px solid var(--border)"><span><strong>Tiempo</strong> · grafo causal de eventos (toca o pasa el ratón)</span></div>
+            <div class="canvas-stage mid"><canvas id="canvasWCausal"></canvas><div class="mini-tip" id="wTip"></div></div>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="range-row">
+            <label class="slider-group">Corte «ahora»: <input type="range" id="wSlice" min="0" max="1000" value="1000"><span id="wSliceVal">final</span></label>
+            <label class="slider-group">Inclinación del corte (observador): <input type="range" id="wTilt" min="-100" max="100" value="0"><span id="wTiltVal">0</span></label>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">Generación</div><div class="stat-val" id="wGen">0</div></div>
+            <div class="stat"><div class="stat-label">Nodos (átomos de espacio)</div><div class="stat-val" id="wNodes">3</div></div>
+            <div class="stat"><div class="stat-label">Relaciones vivas</div><div class="stat-val" id="wEdges">2</div></div>
+            <div class="stat"><div class="stat-label">Eventos en el pasado del corte</div><div class="stat-val" id="wEvents">0</div></div>
+            <div class="stat"><div class="stat-label">Dependencias causales</div><div class="stat-val" id="wCausal">0</div></div>
+          </div>
+          <p class="note"><strong>Cómo leerlo.</strong> Cada punto del panel derecho es un evento (una aplicación de la regla), y cada línea dice «este evento necesitó algo que produjo aquel». Al tocar o pasar el ratón por un evento se iluminan, a la izquierda, las cuatro relaciones que creó, y a la derecha su <span style="color:#fbbf24">cono pasado</span> y su <span style="color:#38bdf8">cono futuro</span>: la misma estructura que los conos de luz de §2, pero surgida de un grafo. La línea discontinua es un <strong>corte «ahora»</strong> (una <em>foliación</em>). Inclínala y estarás haciendo lo que hace un observador en movimiento: cortar el mismo grafo causal de otra manera. Los eventos de las ramas que no dependen entre sí cambian de lado, pero ninguna flecha causal se invierte nunca. Es una analogía de la relatividad de la simultaneidad, en versión grafo.</p>
+          <p class="note">Wolfram admite hiperaristas de cualquier tamaño. Esta regla, la que él usa como ejemplo canónico, trabaja con relaciones dirigidas de dos elementos porque así se ven con claridad. En la pestaña «b» del Simulador 6 hay hiperaristas de 3 y 4 nodos. Para elegir qué reescrituras ocurren a la vez se usa el orden estándar más simple. Que el resultado causal no dependa de ese orden es lo que Wolfram llama <em>invariancia causal</em>, y es lo que él propone como versión de la invariancia relativista.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6 -->
+    <section class="chapter" id="sec6">
+      <div class="chapter-head">
+        <h2>6. Holarquía de Grafos y <em>Coarse-Graining</em> (Drill-Down / Drill-Up)</h2>
+        <span class="chapter-tag">Núcleo Interactivo · Koestler</span>
+      </div>
+      <p class="lead">Si pusieras una lupa sobre un nodo de un grafo, descubrirías que ese nodo es, a su vez, otro grafo completo. Arthur Koestler llamó <strong>holón</strong> a algo que es a la vez un <strong>todo</strong> (si miras hacia dentro) y una <strong>parte</strong> (si miras hacia fuera), y <strong>holarquía</strong> a la red anidada de holones. Al alejar la lupa (<em>coarse-graining</em> o renormalización), un subgrafo denso se trata como un único supernodo: se esconden sus detalles y aparecen propiedades nuevas que abajo no existían. Entre ellas, según la lectura que propone esta monografía, la entropía y la sensación de que el tiempo pasa.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="breadcrumbs" id="holBreadcrumbs">
+            <button class="btn active" data-hlevel="3">N3: Conciencia</button>
+            <button class="btn" data-hlevel="2">N2: Termodinámica</button>
+            <button class="btn" data-hlevel="1">N1: Campos</button>
+            <button class="btn" data-hlevel="0">N0: Planck</button>
+          </div>
+          <div class="controls-row">
+            <button class="btn" id="btnHolUp" disabled>↑ Drill-Up (alejar)</button>
+            <button class="btn" id="btnHolDown">↓ Drill-Down (acercar)</button>
+          </div>
+        </div>
+        <div style="padding: 10px 16px 0 16px;" class="path-line" id="holPath">Ruta: <b>Universo observable</b></div>
+        <div class="holarchy-grid" style="padding: 12px 16px 16px 16px;">
+          <div class="lab-box" style="border-color: rgba(148,163,184,0.12);">
+            <div class="canvas-stage tall">
+              <canvas id="canvasHolarchy"></canvas>
+              <div class="hover-tooltip" id="holTooltip"><div id="holTooltipName">Nodo</div><span id="holTooltipHint">Clic para hacer drill-down</span></div>
+            </div>
+            <div class="lab-footer">
+              <span id="holHudInstr">💡 Haz clic sobre cualquier nodo para descender a su subgrafo interno.</span>
+              <span id="holHudScale">~10⁻¹ – 10⁰ m</span>
+            </div>
+          </div>
+          <aside class="inspector-box">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div class="insp-label" id="hInspTag" style="color:var(--cyan);">Nivel 3 · Macro / Conciencia</div>
+                <h3 id="hInspTitle" style="font-size:1.15rem; color:#fff; margin-top:2px;">Conciencia y Memoria</h3>
+                <div class="insp-p" id="hInspInside" style="margin-top:2px;"></div>
+              </div>
+              <div class="insp-status" id="hInspStatusBox">
+                <div class="insp-label">Estado del tiempo</div>
+                <div class="insp-val" id="hInspTime">Flujo consciente (subjetivo)</div>
+              </div>
+              <div>
+                <div class="insp-label" style="margin-bottom:5px;">Propiedades del tiempo que sobreviven aquí</div>
+                <div class="chips" id="hInspChips"></div>
+              </div>
+              <div><div class="insp-label">Qué representa (holón)</div><p class="insp-p" id="hInspHolon"></p></div>
+              <div><div class="insp-label">Qué se oculta (coarse-graining)</div><p class="insp-p" id="hInspHidden"></p></div>
+              <div><div class="insp-label">Qué emerge</div><p class="insp-p" id="hInspEmerges"></p></div>
+            </div>
+            <div class="eq-pill" id="hInspEq">Memoria + Predicción → Flujo temporal</div>
+          </aside>
+        </div>
+      </div>
+      <p class="note">Esta holarquía de cuatro niveles es un modelo ilustrativo propio, no una teoría publicada (Koestler acuñó «holón» en 1967, pero no lo aplicó a la física). Las etiquetas están inspiradas en el recorrido de Rovelli en <em>El orden del tiempo</em>, adaptado a estos cuatro niveles: al bajar de nivel, el tiempo pierde primero el flujo vivido, luego la dirección, después la unicidad, el presente común y la independencia, y por último la continuidad y la propia variable <em>t</em>. <span style="color:#34d399">Verde</span> = presente; <span style="color:#fbbf24">ámbar</span> = solo de forma aproximada o local; tachado = ausente.</p>
+
+      <div class="table-wrap">
+        <table id="holTable">
+          <thead><tr><th>Salto de escala</th><th>Qué se oculta (microestado)</th><th>Qué emerge (macroestado)</th><th>Estado del tiempo</th></tr></thead>
+          <tbody>
+            <tr class="clickable row-active" data-hlevel="3"><td><strong>Nivel 3 · Conciencia</strong> (moléculas → cerebro)</td><td>Billones de choques térmicos en las neuronas.</td><td>Memoria, anticipación e identidad subjetiva.</td><td><strong>Flujo consciente</strong></td></tr>
+            <tr class="clickable" data-hlevel="2"><td><strong>Nivel 2 · Termodinámica</strong> (átomos → moléculas)</td><td>Posición y momento exactos de cada átomo.</td><td>Calor, presión, temperatura y entropía (<em>S</em>).</td><td><strong>Flecha (ΔS ≥ 0)</strong></td></tr>
+            <tr class="clickable" data-hlevel="1"><td><strong>Nivel 1 · Campos</strong> (Planck → partículas)</td><td>Geometría discreta de la red de espín.</td><td>Espacio-tiempo continuo y conos de luz.</td><td><strong>Orden parcial (DAG)</strong></td></tr>
+            <tr class="clickable" data-hlevel="0"><td><strong>Nivel 0 · Planck</strong> (fundamental)</td><td>— (nivel más profundo del modelo)</td><td>Cuantos de volumen y relaciones puras.</td><td><strong>Inexistente (sin <em>t</em>)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="color:#fff; font-size:1.08rem;">6.1 El coarse-graining paso a paso</h3>
+      <p class="lead">La holarquía de arriba salta de nivel en nivel. Este simulador enseña <strong>qué ocurre durante el salto</strong>. Un grafo con cinco comunidades densas se va desenfocando: cada comunidad colapsa en un supernodo y sus enlaces hacia fuera se funden en un solo enlace con peso. Fíjate en que los nodos individuales se agitan (el «calor» del microestado) y el supernodo, en cambio, parece quieto. Una variable macroscópica estable que surge del ruido es un buen ejemplo de lo que hace la temperatura.</p>
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 8 · COARSE-GRAINING DE UN GRAFO (RENORMALIZACIÓN)</div>
+          <div class="controls-row">
+            <label class="slider-group">Lupa: microscopio ◀ <input type="range" id="cgZoom" min="0" max="100" value="0"> ▶ telescopio</label>
+            <button class="btn sm" id="cgNew">↺ Otro grafo</button>
+          </div>
+        </div>
+        <div class="canvas-stage mid"><canvas id="canvasCG"></canvas></div>
+        <div class="lab-footer">
+          <span>Nodos visibles: <strong id="cgNodes">—</strong></span>
+          <span>Enlaces visibles: <strong id="cgEdges">—</strong></span>
+          <span>Enlaces internos ocultos: <strong id="cgHidden">0</strong></span>
+          <span>Descripción: <strong id="cgDesc">Microestado completo</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 7 -->
+    <section class="chapter" id="sec7">
+      <div class="chapter-head">
+        <h2>7. Tiempo Térmico, No Conmutatividad y Perspectiva</h2>
+        <span class="chapter-tag violet">Rovelli · Connes</span>
+      </div>
+      <p class="lead">Si el nivel fundamental no tiene tiempo, ¿de dónde sale el flujo que vivimos? La <strong>hipótesis del tiempo térmico</strong> de <strong>Carlo Rovelli y Alain Connes</strong> propone, como hipótesis minoritaria y discutida, que <strong>el tiempo surge de nuestra ignorancia</strong>. Cuando no conocemos el microestado exacto de un sistema, lo describimos con una distribución estadística: un estado térmico. Matemáticamente, ese estado define por sí mismo un flujo, una forma privilegiada de «hacer evolucionar» las variables. Ese flujo es el que llamamos tiempo. Dicho de otro modo: la temperatura y el tiempo son dos caras de la misma visión borrosa.</p>
+
+      <div class="eq-big">Estado térmico ρ ∝ e<sup>−H/kT</sup> &nbsp;⇔&nbsp; flujo temporal generado por H. &nbsp;Si conoces ρ (lo que ignoras), te sale el reloj.</div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card"><h3>🔀 1. No conmutatividad</h3><p>En cuántica, medir la <strong>posición</strong> y luego el <strong>momento</strong> (masa por velocidad) no da lo mismo que hacerlo al revés (<em>[x, p] = iħ ≠ 0</em>). Ese orden inevitable de las operaciones es uno de los ingredientes matemáticos de fondo del flujo de Connes y Rovelli.</p></div>
+        <div class="pillar-card"><h3>🃏 2. Entropía relativa al observador</h3><p>La entropía no es una etiqueta pegada a las cosas. Es una relación entre un sistema y <em>las variables que elegimos mirar</em>. Una baraja puede estar perfectamente ordenada por color y desordenada por número.</p></div>
+        <div class="pillar-card"><h3>📍 3. Indexicalidad</h3><p><em>Aquí</em>, <em>ahora</em> y <em>yo</em> son palabras <strong>indexicales</strong>: no señalan un punto absoluto, sino nuestra posición dentro de la red de relaciones, como el punto rojo de «usted está aquí» en un mapa.</p></div>
+      </div>
+
+      <div class="two-col">
+        <div class="lab-box">
+          <div class="lab-toolbar">
+            <div class="lab-title">SIMULADOR 9 · ¿IMPORTA EL ORDEN?</div>
+            <div class="controls-row">
+              <select id="ncA" class="btn sm"><option value="r90">Girar 90°</option><option value="r180">Girar 180°</option><option value="fh">Reflejar ↔</option><option value="fv">Reflejar ↕</option></select>
+              <select id="ncB" class="btn sm"><option value="r90">Girar 90°</option><option value="r180">Girar 180°</option><option value="fh" selected>Reflejar ↔</option><option value="fv">Reflejar ↕</option></select>
+            </div>
+          </div>
+          <div class="canvas-stage short"><canvas id="canvasNC"></canvas></div>
+          <div class="lab-footer"><span>Resultado: <strong id="ncRes">—</strong></span></div>
+        </div>
+        <div class="lab-box">
+          <div class="lab-toolbar">
+            <div class="lab-title">SIMULADOR 10 · LA BARAJA DE ROVELLI</div>
+            <div class="controls-row" id="deckView">
+              <button class="btn sm active" data-v="color">Mirar color</button>
+              <button class="btn sm" data-v="num">Mirar número</button>
+              <button class="btn sm" data-v="suit">Mirar palo</button>
+            </div>
+          </div>
+          <div class="deck view-color" id="deck"></div>
+          <div class="lab-body" style="padding-top:0">
+            <div class="controls-row">
+              <button class="btn sm" id="deckSortColor">Ordenar por color</button>
+              <button class="btn sm" id="deckSortNum">Ordenar por número</button>
+              <button class="btn sm" id="deckShuffle">Barajar</button>
+            </div>
+          </div>
+          <div class="lab-footer"><span>Desorden percibido (0 = orden total, ~0,5 = azar): <strong id="deckDis">—</strong></span></div>
+        </div>
+      </div>
+      <p class="note"><strong>Simulador 9:</strong> dos operaciones aplicadas a una figura en un orden y en el contrario. Girar 90° y reflejar <em>no conmutan</em>: el resultado depende del orden, igual que medir <em>x</em> y <em>p</em>. Prueba «Girar 180°» con un reflejo: esos sí conmutan. <strong>Simulador 10:</strong> la misma baraja, sin tocarla, pasa de «ordenada» a «desordenada» según la propiedad en que te fijes. La entropía depende de qué grados de libertad desenfoca el observador. Y el pasado de baja entropía que vemos podría ser, en parte, consecuencia de qué variables nos tocó mirar a nosotros.</p>
+
+      <div class="callout">
+        <div class="callout-title">Las manzanas y la sidra · perspectiva</div>
+        ¿Por qué el pasado tiene entropía tan baja? Una parte es cosmológica: un Big Bang muy ordenado. Rovelli añade otra, como hipótesis personal: quizá el universo no sea especial en sí, sino que <em>nosotros</em> somos un subsistema cuya interacción con el resto desenfoca justo las variables que hacen que el pasado parezca ordenado. Como las manzanas que fermentan en sidra, solo a lo largo de ese gradiente pueden formarse estructuras estables y observadores que recuerden. Lo que llamamos «pasado» es, por perspectiva, la dirección en la que la entropía era más baja.
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Concepto</th><th>Autores / Referencia</th><th>Por qué hace emerger el tiempo</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tiempo térmico</strong></td><td>Connes y Rovelli (1994)</td><td>Un estado estadístico (lo que ignoramos) define por sí solo un flujo temporal.</td></tr>
+            <tr><td><strong>No conmutatividad</strong></td><td>Mecánica cuántica / álgebras de operadores</td><td>El orden de dos medidas (<em>[x, p] ≠ 0</em>) introduce una asimetría secuencial.</td></tr>
+            <tr><td><strong>Entropía perspectiva</strong></td><td>Rovelli, <em>El orden del tiempo</em></td><td>El orden depende de qué variables se observan, como en la baraja.</td></tr>
+            <tr><td><strong>Indexicalidad</strong></td><td>Filosofía de la física</td><td>«Ahora» y «aquí» son coordenadas de quien observa desde dentro.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 8 -->
+    <section class="chapter" id="sec8">
+      <div class="chapter-head">
+        <h2>8. Energía vs. Baja Entropía: Obstáculos, Vida y el Motor Cósmico</h2>
+        <span class="chapter-tag amber">Física de la Vida</span>
+      </div>
+      <p class="lead">Se suele decir que «la Tierra consume energía del Sol». En realidad la energía total <strong>se conserva</strong>: la Tierra devuelve al espacio tanta como recibe, o se calentaría sin parar. Lo que mantiene en marcha ecosistemas, atmósfera y vida es el consumo de <strong>baja entropía</strong>. La Tierra recibe pocos fotones calientes (luz visible del Sol, ~5.800 K) y devuelve muchos más fotones fríos (infrarrojo, ~255 K) con la misma energía total. Rovelli habla de <strong>unos 10</strong> por cada fotón recibido; Carroll calcula <strong>unos 20</strong>, que es aproximadamente el cociente entre las dos temperaturas.</p>
+
+      <p class="lead">Además, la entropía no siempre sube de golpe. A menudo queda retenida tras <strong>barreras</strong> (estados metaestables). Una <strong>pila de leña</strong> puede pasar décadas sin arder hasta que un fósforo vence la barrera de activación. Una <strong>nube de hidrógeno</strong> flota inerte hasta que la gravedad la comprime lo suficiente para encender la fusión. Para Rovelli, buena parte de la historia del universo es la historia de esas barreras saltando una tras otra. La <strong>vida</strong> no «lucha contra la entropía»: es una red de procesos que aprovecha baja entropía local, salta barreras de forma controlada (las enzimas son fósforos moleculares) y acelera el aumento global de la entropía.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 11 · SALTOS DE ENTROPÍA Y BARRERAS (FÓSFORO / FUSIÓN)</div>
+          <div class="controls-row">
+            <button class="btn amber active" id="btnModeWood">🪵 Leña + fósforo</button>
+            <button class="btn violet" id="btnModeStar">✨ Hidrógeno + gravedad</button>
+            <button class="btn" id="btnTriggerBarrier">⚡ Vencer barrera</button>
+            <button class="btn" id="btnResetBarrier">↺ Reiniciar</button>
+          </div>
+        </div>
+        <div class="canvas-stage"><canvas id="canvasBarrier"></canvas></div>
+        <div class="lab-footer">
+          <span>Sistema: <strong id="barSysLabel">Pila de leña (barrera química)</strong></span>
+          <span>Estado: <strong id="barStateLabel">Metaestable (retenido)</strong></span>
+          <span>Entropía (S): <strong id="barEntropyLabel">Baja (orden químico)</strong></span>
+        </div>
+      </div>
+
+      <div class="svg-card">
+        <svg viewBox="0 0 820 190" role="img" aria-label="Flujo solar de baja a alta entropía">
+          <text x="410" y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">El flujo cósmico de entropía: misma energía total, distinto grado de orden</text>
+          <circle cx="105" cy="105" r="42" fill="rgba(251, 191, 36, 0.18)" stroke="#fbbf24" stroke-width="2"></circle>
+          <text x="105" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#fbbf24">SOL</text>
+          <text x="105" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#fde68a">~5.800 K</text>
+          <line x1="155" y1="105" x2="295" y2="105" stroke="#fbbf24" stroke-width="2.5"></line>
+          <polygon points="295,98 310,105 295,112" fill="#fbbf24"></polygon>
+          <text x="225" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fef3c7">1 fotón caliente</text>
+          <text x="225" y="124" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#94a3b8">(luz visible)</text>
+          <circle r="4" cy="105" fill="#fbbf24"><animate attributeName="cx" from="150" to="310" dur="1.6s" repeatCount="indefinite"/></circle>
+          <rect x="318" y="62" width="184" height="86" rx="14" fill="rgba(56, 189, 248, 0.12)" stroke="#38bdf8" stroke-width="2"></rect>
+          <text x="410" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#38bdf8">TIERRA · VIDA</text>
+          <text x="410" y="110" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#e2e8f0">Fotosíntesis · Complejidad</text>
+          <text x="410" y="128" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#94a3b8">Acelera ΔS global</text>
+          <line x1="510" y1="105" x2="650" y2="105" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="6,4"></line>
+          <polygon points="650,98 665,105 650,112" fill="#a78bfa"></polygon>
+          <text x="580" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#ddd6fe">10–20 fotones fríos</text>
+          <text x="580" y="134" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#94a3b8">(infrarrojo, ~255 K)</text>
+          <g fill="#a78bfa">
+            <circle r="2.2" cy="97"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="105"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.16s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="113"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.32s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="101"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.48s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="109"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.64s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="97"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.8s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="105"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="0.96s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="113"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="1.12s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="101"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="1.28s" repeatCount="indefinite"/></circle>
+            <circle r="2.2" cy="109"><animate attributeName="cx" from="510" to="665" dur="1.6s" begin="1.44s" repeatCount="indefinite"/></circle>
+          </g>
+          <rect x="672" y="68" width="128" height="74" rx="12" fill="rgba(167, 139, 250, 0.1)" stroke="#a78bfa" stroke-width="1.8"></rect>
+          <text x="736" y="100" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#a78bfa">ESPACIO</text>
+          <text x="736" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#cbd5e1">Alta entropía</text>
+          <text x="410" y="174" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">La energía se conserva; el verdadero combustible del cosmos es el gradiente de baja entropía.</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 9 -->
+    <section class="chapter" id="sec9">
+      <div class="chapter-head">
+        <h2>9. Huellas del Pasado y el Cerebro como Máquina del Tiempo</h2>
+        <span class="chapter-tag emerald">Memoria y Conciencia</span>
+      </div>
+      <p class="lead">La flecha de la entropía explica una asimetría que damos por obvia: <strong>recordamos el pasado, no el futuro</strong>. El pasado deja <strong>huellas físicas irreversibles</strong>: cráteres en la Luna, fósiles, fotografías, la luz antigua de las estrellas, el calor que disipa un ordenador al borrar un bit para escribir encima, nuestros recuerdos. Del futuro no hay huellas. Para que un registro quede fijo hace falta un proceso irreversible que disipe energía como calor. Por eso, en la práctica, cada registro duradero va de la mano de algo de entropía producida.</p>
+
+      <div class="lab-box">
+        <div class="lab-toolbar">
+          <div class="lab-title">SIMULADOR 12 · EL PRECIO MÍNIMO DE UNA HUELLA (LÍMITE DE LANDAUER)</div>
+          <div class="controls-row">
+            <label class="slider-group">Temperatura: <input type="range" id="ldT" min="1" max="1000" value="310"><span id="ldTVal">310 K</span></label>
+          </div>
+        </div>
+        <div class="lab-body">
+          <div class="stats-grid">
+            <div class="stat"><div class="stat-label">Borrar 1 bit</div><div class="stat-val" id="ld1">—</div><div class="stat-sub">k<sub>B</sub> T ln 2</div></div>
+            <div class="stat"><div class="stat-label">Borrar 1 GB</div><div class="stat-val" id="ldGB">—</div><div class="stat-sub">8 × 10⁹ bits</div></div>
+            <div class="stat"><div class="stat-label">Entropía cedida por bit</div><div class="stat-val">k<sub>B</sub> ln 2</div><div class="stat-sub">≈ 9,57 × 10⁻²⁴ J/K</div></div>
+            <div class="stat"><div class="stat-label">Un chip real (orden de magnitud)</div><div class="stat-val" id="ldChip">—</div><div class="stat-sub">cota alta: unas 10⁶ veces el mínimo (los chips actuales están entre 10⁴ y 10⁶)</div></div>
+          </div>
+          <p class="note">Rolf Landauer (1961) demostró que borrar información tiene un coste térmico mínimo inevitable. Por defecto la temperatura está en la del cuerpo humano (310 K). El cerebro no se acerca a ese límite, pero tampoco se libra: cada recuerdo consolidado es una pequeña producción de entropía. La memoria es literalmente una huella termodinámica.</p>
+        </div>
+      </div>
+
+      <p class="lead">El <strong>cerebro</strong> funciona, en cierto modo, como una <strong>máquina del tiempo evolutiva</strong>. Con la plasticidad sináptica consolida huellas del pasado y las usa para simular escenarios futuros. Las sinapsis se forman, se refuerzan y se podan, construyendo un relato borroso pero coherente. Una hipótesis plausible, no demostrada, es que la sensación de que el tiempo «fluye» nace en esa frontera entre recuerdo y previsión. En palabras de Rovelli, resumidas: <strong>el tiempo somos nosotros</strong>. Es la forma en que un sistema que recuerda y anticipa ve, desde dentro, un universo que en su nivel más profundo no tiene reloj.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Dimensión</th><th>Huellas del pasado (existen)</th><th>Huellas del futuro (no existen)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ejemplos físicos</strong></td><td>Cráteres lunares, fósiles, fotografías, radiación de fondo cósmico.</td><td>Ninguno: el futuro solo se puede <em>proyectar</em> estadísticamente.</td></tr>
+            <tr><td><strong>Requisito termodinámico</strong></td><td>Proceso irreversible con disipación de calor (aumento de entropía).</td><td>Exigiría una disminución espontánea de entropía.</td></tr>
+            <tr><td><strong>En el cerebro humano</strong></td><td>Sinapsis consolidadas (memoria biográfica y emocional).</td><td>Modelos predictivos e imaginación basados en patrones previos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 10 -->
+    <section class="chapter" id="sec10">
+      <div class="chapter-head">
+        <h2>10. Conclusiones: Qué Queda del Tiempo en Cada Escala</h2>
+        <span class="chapter-tag">Síntesis</span>
+      </div>
+      <p class="lead">El tiempo no es una entidad monolítica ni un reloj externo que gobierna el cosmos. Es una <strong>estructura en capas</strong>, y cada capa añade una propiedad que la de abajo no tenía. El diagrama resume el recorrido de abajo arriba: de relaciones puras sin <em>t</em> hasta la experiencia vivida de la duración.</p>
+
+      <div class="svg-card">
+        <svg viewBox="0 0 820 330" role="img" aria-label="Escalera de emergencia del tiempo">
+          <defs>
+            <marker id="arrUp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+          </defs>
+          <g font-family="Inter, sans-serif">
+            <rect x="20" y="252" width="560" height="62" rx="12" fill="rgba(167,139,250,.1)" stroke="#a78bfa"/>
+            <text x="38" y="276" font-size="13" font-weight="700" fill="#a78bfa">N0 · Planck — red de espín / hipergrafo</text>
+            <text x="38" y="297" font-size="11" fill="#cbd5e1">Relaciones puras, cuantos de volumen. Ĥ|Ψ⟩ = 0: no hay variable t.</text>
+
+            <rect x="80" y="172" width="560" height="62" rx="12" fill="rgba(52,211,153,.1)" stroke="#34d399"/>
+            <text x="98" y="196" font-size="13" font-weight="700" fill="#34d399">N1 · Campos — espacio-tiempo y conos de luz</text>
+            <text x="98" y="217" font-size="11" fill="#cbd5e1">Aparece el orden causal parcial (DAG) y el tiempo propio de cada trayectoria.</text>
+
+            <rect x="140" y="92" width="560" height="62" rx="12" fill="rgba(251,191,36,.1)" stroke="#fbbf24"/>
+            <text x="158" y="116" font-size="13" font-weight="700" fill="#fbbf24">N2 · Termodinámica — entropía</text>
+            <text x="158" y="137" font-size="11" fill="#cbd5e1">El desenfoque y un pasado de baja entropía dan la flecha: ΔS ≥ 0, huellas, memoria.</text>
+
+            <rect x="200" y="12" width="560" height="62" rx="12" fill="rgba(56,189,248,.1)" stroke="#38bdf8"/>
+            <text x="218" y="36" font-size="13" font-weight="700" fill="#38bdf8">N3 · Conciencia — tiempo vivido</text>
+            <text x="218" y="57" font-size="11" fill="#cbd5e1">Recuerdo + anticipación: el «ahora» indexical y la sensación de flujo.</text>
+          </g>
+          <g stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#arrUp)">
+            <path d="M600 260 C 640 250, 650 240, 655 236"/>
+            <path d="M660 180 C 700 170, 710 160, 715 156"/>
+            <path d="M720 100 C 760 90, 770 80, 775 76"/>
+          </g>
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="#94a3b8">
+            <text x="600" y="282">+ geometría continua</text>
+            <text x="660" y="202">+ dirección</text>
+            <text x="720" y="122">+ flujo</text>
+          </g>
+        </svg>
+      </div>
+
+      <p class="lead">A escala de Planck, las ecuaciones fundamentales prescinden de <em>t</em> y describen redes de relaciones. A escala relativista, la masa y la velocidad esculpen tiempos propios distintos y cambian el «ahora» global por conos de luz y grafos causales. A escala macroscópica, una baja entropía primordial y nuestra visión desenfocada hacen emerger la irreversibilidad y, según la hipótesis del tiempo térmico, el flujo que llamamos tiempo. En la conciencia, memoria y anticipación convierten esas correlaciones físicas en duración vivida. <strong>Ser un grafo que se mira desde dentro: eso es, quizá, tener tiempo.</strong></p>
+
+      <h3 style="color:#fff; font-size:1.08rem;">Glosario</h3>
+      <dl class="glossary">
+        <div><dt>Microestado / macroestado</dt><dd>La descripción exacta de cada partícula frente a lo que vemos a gran escala (temperatura, presión). Muchos microestados dan el mismo macroestado.</dd></div>
+        <div><dt>Entropía (S)</dt><dd>Medida de cuántos microestados son compatibles con un macroestado: S = k<sub>B</sub> ln W. Depende de qué variables se observan.</dd></div>
+        <div><dt>Coarse-graining</dt><dd>Desenfoque: agrupar detalles finos en variables más gruesas. En grafos, colapsar subgrafos en supernodos. También llamado renormalización.</dd></div>
+        <div><dt>Tiempo propio (τ)</dt><dd>El tiempo que marca un reloj que viaja con un objeto. Depende de su trayectoria por el espacio-tiempo.</dd></div>
+        <div><dt>Cono de luz</dt><dd>Conjunto de sucesos que pueden influir en uno dado (pasado) o ser influidos por él (futuro). Lo demás está «en otra parte».</dd></div>
+        <div><dt>Red de espín</dt><dd>Grafo de la gravedad cuántica de bucles: los nodos son cuantos de volumen y las aristas, superficies compartidas.</dd></div>
+        <div><dt>Hipergrafo</dt><dd>Grafo cuyas «aristas» pueden unir más de dos nodos a la vez. Base del modelo de Wolfram.</dd></div>
+        <div><dt>DAG / grafo causal</dt><dd>Grafo dirigido sin ciclos. Da un orden parcial: algunos sucesos están ordenados y otros no se pueden comparar.</dd></div>
+        <div><dt>Foliación</dt><dd>Una forma de cortar el grafo causal en «capas de ahora». Distintos observadores eligen foliaciones distintas.</dd></div>
+        <div><dt>Holón / holarquía</dt><dd>Término de Koestler: algo que es todo y parte a la vez. Una holarquía es una jerarquía de holones anidados.</dd></div>
+        <div><dt>Estado metaestable</dt><dd>Un estado que podría bajar de energía libre y subir de entropía, pero está retenido tras una barrera.</dd></div>
+        <div><dt>Indexical</dt><dd>Palabra cuyo significado depende de quién y dónde la dice: aquí, ahora, yo.</dd></div>
+      </dl>
+
+      <h3 style="color:#fff; font-size:1.08rem;">Referencias</h3>
+      <ol class="refs">
+        <li>Homo Deus: Ciencia y Futuro (canal de YouTube). <em>The simplest explanation of why time doesn't exist</em>. Vídeo base de esta monografía.</li>
+        <li>Rovelli, C. (2018). <em>El orden del tiempo</em>. Anagrama.</li>
+        <li>Carroll, S. (2010; ed. española, Debate). <em>Desde la eternidad hasta hoy: en busca de la teoría definitiva del tiempo</em>.</li>
+        <li>Connes, A. y Rovelli, C. (1994). Von Neumann algebra automorphisms and time-thermodynamics relation in general covariant quantum theories. <em>Classical and Quantum Gravity</em>, 11, 2899.</li>
+        <li>Wolfram, S. (2020). <em>A Project to Find the Fundamental Theory of Physics</em>. Wolfram Media. <a href="https://www.wolframphysics.org" target="_blank" rel="noopener">wolframphysics.org</a></li>
+        <li>Koestler, A. (1967). <em>The Ghost in the Machine</em> (origen de «holón» y «holarquía»).</li>
+        <li>Landauer, R. (1961). Irreversibility and heat generation in the computing process. <em>IBM Journal of Research and Development</em>, 5(3), 183–191.</li>
+        <li>Hafele, J. C. y Keating, R. E. (1972). Around-the-world atomic clocks. <em>Science</em>, 177, 166–170.</li>
+        <li>Chou, C. W. et al. (2010). Optical clocks and relativity. <em>Science</em>, 329, 1630–1633.</li>
+      </ol>
+    </section>
+
+  <footer style="padding:2rem 0;color:#94a3b8;font-size:.85rem;border-top:1px solid rgba(148,163,184,.16)">© 2026 Gustavo Delgado Benítez. Todos los derechos reservados. <a href="https://gdelgado11.github.io/" style="color:#7dd3fc">Portafolio</a> · <a href="https://www.youtube.com/@Divagancias" style="color:#7dd3fc">Divagancias en YouTube</a> · <a href="https://www.linkedin.com/in/gustavo-delgado-benitez/" style="color:#7dd3fc">LinkedIn</a></footer>
+  </main>
+</div>
+<script>
+(function() {
+  'use strict';
+
+  /* ============ UTILIDADES ============ */
+  function setupCanvas(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(10, rect.width), h = Math.max(10, rect.height);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  const $ = (id) => document.getElementById(id);
+  const fmtES = (x, d) => x.toLocaleString('es-ES', { maximumFractionDigits: d === undefined ? 2 : d, minimumFractionDigits: 0 });
+  const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  const sup = (n) => String(n).split('').map(c => SUP[c] || c).join('');
+  function sci(x, d) { // 1,23 × 10⁻⁵
+    if (x === 0) return '0';
+    const e = Math.floor(Math.log10(Math.abs(x)));
+    const m = x / Math.pow(10, e);
+    return `${fmtES(m, d === undefined ? 2 : d)} × 10${sup(e)}`;
+  }
+  function sciFromLog10(l10) {
+    const e = Math.floor(l10), m = Math.pow(10, l10 - e);
+    return `${fmtES(m, 2)} × 10${sup(e)}`;
+  }
+  function fmtTime(s) { // segundos -> unidad humana
+    const a = Math.abs(s), sg = s < 0 ? '−' : '+';
+    if (a === 0) return '0 s';
+    if (a < 1e-6) return `${sg}${fmtES(a * 1e9, 2)} ns`;
+    if (a < 1e-3) return `${sg}${fmtES(a * 1e6, 2)} µs`;
+    if (a < 1) return `${sg}${fmtES(a * 1e3, 2)} ms`;
+    if (a < 120) return `${sg}${fmtES(a, 2)} s`;
+    if (a < 7200) return `${sg}${fmtES(a / 60, 1)} min`;
+    if (a < 172800) return `${sg}${fmtES(a / 3600, 1)} h`;
+    if (a < 3.156e7 * 2) return `${sg}${fmtES(a / 86400, 1)} días`;
+    return `${sg}${fmtES(a / 3.156e7, 2)} años`;
+  }
+
+  /* Registro de simuladores: solo se dibujan los visibles */
+  const SIMS = [];
+  const visObs = new IntersectionObserver((es) => es.forEach(e => {
+    const s = SIMS.find(x => x.canvas === e.target); if (s) s.visible = e.isIntersecting;
+  }), { rootMargin: '150px' });
+  function registerSim(canvas, resize, draw) {
+    const s = { canvas, resize, draw, visible: true };
+    SIMS.push(s); visObs.observe(canvas); resize(); return s;
+  }
+
+  /* ============ SIM 1: MICROESTADOS ============ */
+  const LNF = [0]; for (let i = 1; i <= 400; i++) LNF[i] = LNF[i - 1] + Math.log(i);
+  const lnC = (n, k) => LNF[n] - LNF[k] - LNF[n - k];
+  let msN = 20, msK = 20, msCtx, msW_, msH_;
+  const cMicro = $('canvasMicro');
+  function msUI() {
+    const lw = lnC(msN, msK);
+    const l10 = lw / Math.LN10;
+    $('msW').textContent = l10 < 9 ? fmtES(Math.round(Math.exp(lw)), 0) : sciFromLog10(l10);
+    $('msS').textContent = fmtES(lw, 2);
+    const lp10 = (lw - msN * Math.LN2) / Math.LN10;
+    $('msP').textContent = lp10 > -4 ? fmtES(Math.pow(10, lp10) * 100, 3) + ' %' : sciFromLog10(lp10);
+    let band = 0;
+    for (let k = 0; k <= msN; k++) if (Math.abs(k - msN / 2) <= 0.05 * msN + 1e-9) band += Math.exp(lnC(msN, k) - msN * Math.LN2);
+    $('msBand').textContent = fmtES(band * 100, 1) + ' %';
+  }
+  function drawMicro() {
+    const ctx = msCtx, w = msW_, h = msH_;
+    ctx.clearRect(0, 0, w, h);
+    const padL = 40, padR = 16, padT = 16, padB = 30;
+    const pw = w - padL - padR, ph = h - padT - padB;
+    const maxL = lnC(msN, Math.floor(msN / 2));
+    const bw = pw / (msN + 1);
+    for (let k = 0; k <= msN; k++) {
+      const v = Math.exp(lnC(msN, k) - maxL);
+      const bh = v * ph;
+      const x = padL + k * bw;
+      ctx.fillStyle = k === msK ? '#fbbf24' : (Math.abs(k - msN / 2) <= 0.05 * msN ? 'rgba(167,139,250,.75)' : 'rgba(56,189,248,.55)');
+      ctx.fillRect(x + bw * 0.12, padT + ph - Math.max(bh, k === msK ? 2 : 0), Math.max(1, bw * 0.76), Math.max(bh, k === msK ? 2 : 0));
+    }
+    ctx.strokeStyle = 'rgba(148,163,184,.35)'; ctx.beginPath(); ctx.moveTo(padL, padT + ph); ctx.lineTo(w - padR, padT + ph); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '10.5px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('0', padL + bw / 2, h - 12); ctx.fillText(String(msN), padL + msN * bw + bw / 2, h - 12);
+    ctx.fillText('k = partículas en la mitad izquierda →', padL + pw / 2, h - 12);
+    ctx.save(); ctx.translate(14, padT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('W(k) relativo', 0, 0); ctx.restore();
+    const xk = padL + msK * bw + bw / 2;
+    ctx.fillStyle = '#fbbf24'; ctx.font = '600 11px Inter, sans-serif';
+    ctx.textAlign = msK > msN * 0.7 ? 'right' : 'left';
+    ctx.fillText(msK === msN ? 'todas a la izquierda' : (msK === 0 ? 'todas a la derecha' : `k = ${msK}`), xk + (msK > msN * 0.7 ? -6 : 6), padT + 12);
+  }
+  registerSim(cMicro, () => { ({ ctx: msCtx, w: msW_, h: msH_ } = setupCanvas(cMicro)); drawMicro(); }, () => {});
+  $('msN').addEventListener('input', (e) => {
+    const wasAll = msK === msN;
+    msN = parseInt(e.target.value, 10);
+    $('msK').max = msN; if (wasAll || msK > msN) msK = msN; $('msK').value = msK;
+    $('msNVal').textContent = msN; $('msKVal').textContent = msK; msUI(); drawMicro();
+  });
+  $('msK').addEventListener('input', (e) => { msK = parseInt(e.target.value, 10); $('msKVal').textContent = msK; msUI(); drawMicro(); });
+  msUI();
+
+  /* ============ SIM 2: GAS REVERSIBLE ============ */
+  const cEnt = $('canvasEntropy');
+  let entCtx, entW, entH, particles = [], gasDir = 1, blurGrid = 3;
+  const NUM_P = 70, GAS_DT = 1 / 60;
+  function initGas() {
+    particles = [];
+    for (let i = 0; i < NUM_P; i++) {
+      particles.push({
+        x: 24 + Math.random() * (entW * 0.34), y: 24 + Math.random() * (entH - 48),
+        vx: (Math.random() - 0.5) * 140 + (Math.random() > 0.5 ? 45 : -45), vy: (Math.random() - 0.5) * 140
+      });
+    }
+  }
+  function reflect(v, lo, hi) { let s = 1; while (v < lo || v > hi) { if (v < lo) { v = 2 * lo - v; s = -s; } if (v > hi) { v = 2 * hi - v; s = -s; } } return [v, s]; }
+  function setGasDir(d) {
+    if (d !== gasDir) { for (const p of particles) { p.vx = -p.vx; p.vy = -p.vy; } gasDir = d; }
+    $('btnGasFwd').classList.toggle('active', d > 0); $('btnGasRev').classList.toggle('active', d < 0);
+    $('gasDirLabel').textContent = d > 0 ? 'Hacia delante (+t)' : 'Velocidades invertidas (−t)';
+  }
+  function drawGas() {
+    const pad = 10;
+    for (const p of particles) {
+      let r = reflect(p.x + p.vx * GAS_DT, pad, entW - pad); p.x = r[0]; p.vx *= r[1];
+      r = reflect(p.y + p.vy * GAS_DT, pad, entH - pad); p.y = r[0]; p.vy *= r[1];
+    }
+    const ctx = entCtx; ctx.clearRect(0, 0, entW, entH);
+    const cols = blurGrid * 2, rows = blurGrid, cw = entW / cols, ch = entH / rows;
+    const counts = new Array(cols * rows).fill(0); let left = 0;
+    for (const p of particles) {
+      counts[Math.min(rows - 1, Math.floor(p.y / ch)) * cols + Math.min(cols - 1, Math.floor(p.x / cw))]++;
+      if (p.x < entW / 2) left++;
+    }
+    let S = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const cnt = counts[r * cols + c];
+      if (cnt > 0) {
+        const pr = cnt / NUM_P; S -= pr * Math.log(pr);
+        ctx.fillStyle = `rgba(56,189,248,${Math.min(0.45, cnt / (NUM_P / (cols * rows) * 2.5)).toFixed(2)})`;
+        ctx.fillRect(c * cw, r * ch, cw, ch);
+      }
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.strokeRect(c * cw, r * ch, cw, ch);
+    }
+    ctx.strokeStyle = 'rgba(251,191,36,.35)'; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(entW / 2, 0); ctx.lineTo(entW / 2, entH); ctx.stroke(); ctx.setLineDash([]);
+    for (const p of particles) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fillStyle = gasDir > 0 ? '#fbbf24' : '#a78bfa'; ctx.fill(); }
+    const nS = Math.min(1, S / Math.log(cols * rows));
+    $('gasEntropyVal').textContent = nS.toFixed(2);
+    $('gasLeft').textContent = `${left}/${NUM_P}`;
+    const st = $('gasStateLabel');
+    if (nS < 0.45) { st.textContent = 'Baja entropía (ordenado)'; st.style.color = '#38bdf8'; }
+    else if (nS < 0.78) { st.textContent = 'Transición'; st.style.color = '#fbbf24'; }
+    else { st.textContent = 'Alta entropía (equilibrio)'; st.style.color = '#a78bfa'; }
+  }
+  let gasInit = false;
+  const gasSim = registerSim(cEnt, () => {
+    ({ ctx: entCtx, w: entW, h: entH } = setupCanvas(cEnt));
+    if (!gasInit) { initGas(); gasInit = true; }
+  }, drawGas);
+  $('btnGasFwd').addEventListener('click', () => setGasDir(1));
+  $('btnGasRev').addEventListener('click', () => setGasDir(-1));
+  $('btnGasReset').addEventListener('click', () => { gasDir = 1; setGasDir(1); initGas(); });
+  $('sliderBlur').addEventListener('input', (e) => { blurGrid = parseInt(e.target.value, 10); $('blurVal').textContent = `${blurGrid * 2}×${blurGrid}`; });
+
+  /* ============ SIM 3: LABORATORIO DE RELOJES ============ */
+  const C = 299792458, GM = 3.986004e14, RE = 6.371e6, DAY = 86400;
+  let clkH = 20200e3, clkV = 3874;
+  const CLK_PRESETS = {
+    mont: [1000, 0], ever: [8849, 0], plane: [10000, 250], iss: [408e3, 7660], gps: [20200e3, 3874], muon: [15000, 0.998 * C]
+  };
+  const hFromU = (u) => 40e6 * Math.pow(u / 1000, 3);
+  const uFromH = (h) => 1000 * Math.cbrt(h / 40e6);
+  const vFromU = (u) => u === 0 ? 0 : (u >= 1000 ? 0.9999 * C : Math.pow(10, -1 + (u / 1000) * Math.log10(0.9999 * C * 10)));
+  const uFromV = (v) => v <= 0 ? 0 : 1000 * (Math.log10(v) + 1) / Math.log10(0.9999 * C * 10);
+  let cCtx, cW, cH, clkVals = { g: 0, k: 0, n: 0 };
+  const cClocks = $('canvasClocks');
+  function fmtLen(h) { return h < 1000 ? `${fmtES(h, 0)} m` : `${fmtES(h / 1000, h < 1e5 ? 1 : 0)} km`; }
+  function fmtVel(v) { return v < 1000 ? `${fmtES(v, 1)} m/s` : (v < 0.01 * C ? `${fmtES(v / 1000, 2)} km/s` : `${fmtES(v / C, 4)} c`); }
+  function clkUpdate() {
+    const g = GM * (1 / RE - 1 / (RE + clkH)) / (C * C);
+    const b = clkV / C;
+    const gamma = 1 / Math.sqrt(1 - b * b);
+    const k = b < 1e-4 ? b * b / 2 : 1 - 1 / gamma;
+    const n = g - k;
+    clkVals = { g: g * DAY, k: -k * DAY, n: n * DAY };
+    $('clkHVal').textContent = fmtLen(clkH); $('clkVVal').textContent = fmtVel(clkV);
+    $('clkG').textContent = fmtTime(g * DAY) + '/día';
+    $('clkK').textContent = fmtTime(-k * DAY) + '/día';
+    $('clkNet').textContent = fmtTime(n * DAY) + '/día';
+    $('clkNetSub').textContent = n >= 0 ? 'el reloj de arriba adelanta' : 'el reloj viajero atrasa';
+    $('clkGamma').textContent = gamma < 1.0001 ? fmtES(1 + k, 12).replace(/0+$/, '') || '1' : fmtES(gamma, 3);
+    $('clkGammaSub').textContent = gamma > 1.5 ? `Un muón (2,2 µs) viviría ${fmtES(2.2 * gamma, 1)} µs y recorrería ${fmtES(2.2e-6 * gamma * clkV / 1000, 1)} km` : '1 s del viajero = γ s en tierra';
+    drawClocks();
+  }
+  function drawClocks() {
+    const ctx = cCtx, w = cW, h = cH; if (!ctx) return;
+    ctx.clearRect(0, 0, w, h);
+    const items = [['Gravedad (altura)', clkVals.g, '#34d399'], ['Velocidad', clkVals.k, '#a78bfa'], ['Balance', clkVals.n, '#fbbf24']];
+    const mx = Math.max(1e-30, ...items.map(i => Math.abs(i[1])));
+    const cx = w * 0.55, half = w * 0.36, rowH = (h - 30) / 3;
+    ctx.strokeStyle = 'rgba(148,163,184,.4)'; ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx, h - 20); ctx.stroke();
+    ctx.font = '10.5px JetBrains Mono, monospace'; ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+    ctx.fillText('◀ atrasa', cx - half * 0.6, h - 6); ctx.fillText('adelanta ▶', cx + half * 0.6, h - 6);
+    items.forEach(([lab, v, col], i) => {
+      const y = 12 + i * rowH, bh = Math.min(26, rowH * 0.55);
+      const len = (v / mx) * half;
+      ctx.fillStyle = col + '33'; ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(len >= 0 ? cx : cx + len, y + (rowH - bh) / 2 - 6, Math.abs(len), bh); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(lab, Math.max(110, cx - half - 10), y + rowH / 2 - 2);
+      ctx.fillStyle = col; ctx.font = '11px JetBrains Mono, monospace';
+      ctx.textAlign = len >= 0 ? 'left' : 'right';
+      ctx.fillText(fmtTime(v) + '/día', len >= 0 ? cx + len + 6 : cx + len - 6, y + rowH / 2 - 2);
+    });
+  }
+  registerSim(cClocks, () => { ({ ctx: cCtx, w: cW, h: cH } = setupCanvas(cClocks)); drawClocks(); }, () => {});
+  function setClkSliders() { $('clkH').value = Math.round(uFromH(clkH)); $('clkV').value = Math.round(uFromV(clkV)); }
+  $('clkH').addEventListener('input', (e) => { clkH = hFromU(+e.target.value); clrPresets(); clkUpdate(); });
+  $('clkV').addEventListener('input', (e) => { clkV = vFromU(+e.target.value); clrPresets(); clkUpdate(); });
+  function clrPresets() { document.querySelectorAll('#clockPresets .btn').forEach(b => b.classList.remove('active')); }
+  document.querySelectorAll('#clockPresets .btn').forEach(b => b.addEventListener('click', () => {
+    clrPresets(); b.classList.add('active');
+    [clkH, clkV] = CLK_PRESETS[b.dataset.p]; setClkSliders(); clkUpdate();
+  }));
+  setClkSliders(); clkUpdate();
+
+  /* ============ SIM 4: CONOS DE LUZ ============ */
+  const cCone = $('canvasLightCone');
+  let coneCtx, coneW, coneH, gravPct = 15;
+  function drawLightCone() {
+    const ctx = coneCtx; ctx.clearRect(0, 0, coneW, coneH);
+    const cx = coneW * 0.5, cy = coneH * 0.52, tiltDeg = (gravPct / 100) * 45, tiltRad = tiltDeg * Math.PI / 180;
+    const massX = coneW * 0.14, massR = 16 + (gravPct / 100) * 42;
+    const grad = ctx.createRadialGradient(massX, cy, massR * 0.2, massX, cy, massR * 2.1);
+    grad.addColorStop(0, gravPct > 85 ? 'rgba(0,0,0,0.95)' : 'rgba(167,139,250,0.45)');
+    grad.addColorStop(0.5, 'rgba(251,191,36,0.2)'); grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(massX, cy, massR * 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(massX, cy, massR, 0, Math.PI * 2);
+    ctx.fillStyle = gravPct > 85 ? '#000' : '#1e1b4b'; ctx.fill();
+    ctx.strokeStyle = gravPct > 85 ? '#fbbf24' : '#a78bfa'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(gravPct > 85 ? 'Agujero negro' : 'Masa / gravedad', massX, cy + massR + 18);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+    ctx.beginPath(); ctx.moveTo(cx - 180, cy); ctx.lineTo(cx + 180, cy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-tiltRad);
+    ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-78, -110); ctx.lineTo(78, -110); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(167,139,250,0.14)'; ctx.strokeStyle = '#a78bfa';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-78, 110); ctx.lineTo(78, 110); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = '700 11px JetBrains Mono, monospace'; ctx.fillText('FUTURO', 0, -70);
+    ctx.fillStyle = '#a78bfa'; ctx.fillText('PASADO', 0, 82);
+    ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('«En otra parte»', cx + 100, cy - 22); ctx.fillText('(ni antes ni después)', cx + 100, cy - 8);
+    $('coneAngle').textContent = `${tiltDeg.toFixed(0)}°`;
+    const reg = $('coneRegime'), dst = $('coneDest');
+    if (gravPct < 25) { reg.textContent = 'Espacio casi plano'; dst.textContent = 'Vertical (+t)'; }
+    else if (gravPct < 85) { reg.textContent = 'Espacio-tiempo curvado'; dst.textContent = 'Inclinado hacia la masa'; }
+    else { reg.textContent = 'Horizonte de sucesos'; dst.textContent = 'Hacia la singularidad'; }
+  }
+  registerSim(cCone, () => { ({ ctx: coneCtx, w: coneW, h: coneH } = setupCanvas(cCone)); drawLightCone(); }, () => {});
+  $('sliderGravity').addEventListener('input', (e) => { gravPct = parseInt(e.target.value, 10); $('gravVal').textContent = `${gravPct}%`; drawLightCone(); });
+
+  /* ============ SIM 5: MINKOWSKI / PRÓXIMA b ============ */
+  const cProx = $('canvasProxima');
+  let pxCtx, pxW, pxH, proxB = 0, proxBShown = 0;
+  const DLY = 4.24;
+  function proxUI() {
+    $('proxV').textContent = proxB === 0 ? '0' : fmtVel(proxB * C);
+    $('proxShift').textContent = proxB === 0 ? '0 s' : fmtTime(proxB * DLY * 3.156e7).replace('+', '');
+  }
+  function drawProx() {
+    const ctx = pxCtx, w = pxW, h = pxH; if (!ctx) return;
+    proxBShown += (proxB - proxBShown) * 0.12;
+    ctx.clearRect(0, 0, w, h);
+    const oy = h * 0.5;
+    const s = Math.min((w * 0.7) / DLY, (h * 0.42) / DLY); // px por año / año luz
+    const ox = (w - DLY * s) / 2;
+    const xl = -ox / s, xr = (w - ox) / s, E = Math.max(-xl, xr) + 1;
+    const X = (x) => ox + x * s, Y = (t) => oy - t * s;
+    // región «en otra parte» (entre los dos conos)
+    ctx.fillStyle = 'rgba(148,163,184,.07)';
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(E), Y(E)); ctx.lineTo(X(E), Y(-E)); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(-E), Y(E)); ctx.lineTo(X(-E), Y(-E)); ctx.closePath(); ctx.fill();
+    // cono futuro y pasado
+    ctx.fillStyle = 'rgba(56,189,248,.09)';
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(E), Y(E)); ctx.lineTo(X(-E), Y(E)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(167,139,250,.09)';
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(E), Y(-E)); ctx.lineTo(X(-E), Y(-E)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(56,189,248,.6)'; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(X(-E), Y(E)); ctx.lineTo(X(E), Y(-E)); ctx.moveTo(X(-E), Y(-E)); ctx.lineTo(X(E), Y(E)); ctx.stroke(); ctx.setLineDash([]);
+    // líneas de universo
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), h); ctx.stroke();
+    ctx.strokeStyle = '#fbbf24'; ctx.beginPath(); ctx.moveTo(X(DLY), 0); ctx.lineTo(X(DLY), h); ctx.stroke();
+    // segmento en otra parte sobre Próxima
+    ctx.strokeStyle = 'rgba(226,232,240,.85)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X(DLY), Y(DLY)); ctx.lineTo(X(DLY), Y(-DLY)); ctx.stroke(); ctx.lineCap = 'butt';
+    // plano de simultaneidad (pendiente beta, exagerada visualmente si muy pequeña)
+    const bVis = proxBShown;
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(xl), Y(bVis * xl)); ctx.lineTo(X(xr), Y(bVis * xr)); ctx.stroke();
+    const ty = bVis * DLY;
+    ctx.beginPath(); ctx.arc(X(DLY), Y(ty), 6, 0, Math.PI * 2); ctx.fillStyle = '#34d399'; ctx.fill();
+    ctx.beginPath(); ctx.arc(X(0), Y(0), 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    // etiquetas
+    ctx.font = '600 11.5px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('Tú (Tierra)', X(0), 16);
+    ctx.fillStyle = '#fbbf24'; ctx.fillText('Hermano (Próxima b)', X(DLY), 16);
+    ctx.font = '10.5px JetBrains Mono, monospace'; ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'left';
+    ctx.fillText(`+${fmtES(DLY, 2)} años`, X(DLY) + 10, Y(DLY) + 4);
+    ctx.fillText(`−${fmtES(DLY, 2)} años`, X(DLY) + 10, Y(-DLY) + 4);
+    ctx.fillStyle = '#94a3b8'; ctx.fillText('«en otra parte»', X(DLY) + 10, Y(0) + 18);
+    ctx.fillStyle = '#34d399'; ctx.fillText('tu «ahora»', X(DLY * 0.45), Y(bVis * DLY * 0.45) - 8);
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'center';
+    ctx.fillText('tiempo ↑ (años) · espacio → (años luz)', w / 2, h - 8);
+    ctx.fillStyle = 'rgba(56,189,248,.8)'; ctx.fillText('cono futuro', X(0) - 10 + Math.min(60, ox * 0.4) * 0, Y(DLY * 0.9));
+    ctx.fillStyle = 'rgba(167,139,250,.8)'; ctx.fillText('cono pasado', X(0), Y(-DLY * 0.9));
+  }
+  registerSim(cProx, () => { ({ ctx: pxCtx, w: pxW, h: pxH } = setupCanvas(cProx)); }, drawProx);
+  document.querySelectorAll('#proxPresets .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#proxPresets .btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+    proxB = parseFloat(b.dataset.b); proxUI();
+  }));
+  proxUI();
+
+  /* ============ SIM 6: RED DE ESPÍN / HIPERGRAFO / DAG ============ */
+  const cQ = $('canvasQuantum');
+  let qCtx, qW, qH, qMode = 'spin';
+  function drawQuantum(t) {
+    qCtx.clearRect(0, 0, qW, qH);
+    const cx = qW * 0.5, cy = qH * 0.5;
+    if (qMode === 'spin') {
+      const pts = [[0, 0], [-140, -60], [140, -60], [-160, 70], [150, 75], [0, -105], [0, 105]].map(([dx, dy], i) => ({
+        x: cx + dx + Math.sin(t * 1.4 + i) * 6, y: cy + dy + Math.cos(t * 1.2 + i) * 6 }));
+      const spins = ['½', '1', '½', '3/2', '1', '½', '1', '½', '1', '½', '3/2', '1'];
+      const edges = [[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,5],[2,5],[1,3],[2,4],[3,6],[4,6]];
+      edges.forEach(([a, b], i) => {
+        qCtx.strokeStyle = 'rgba(167,139,250,0.45)'; qCtx.lineWidth = 2;
+        qCtx.beginPath(); qCtx.moveTo(pts[a].x, pts[a].y); qCtx.lineTo(pts[b].x, pts[b].y); qCtx.stroke();
+        qCtx.fillStyle = '#64748b'; qCtx.font = '9px JetBrains Mono, monospace'; qCtx.textAlign = 'center';
+        qCtx.fillText('j=' + spins[i], (pts[a].x + pts[b].x) / 2 + 8, (pts[a].y + pts[b].y) / 2 - 4);
+        const pr = (t * 0.5 + i * 0.21) % 1;
+        qCtx.fillStyle = '#38bdf8'; qCtx.beginPath();
+        qCtx.arc(pts[a].x + (pts[b].x - pts[a].x) * pr, pts[a].y + (pts[b].y - pts[a].y) * pr, 3, 0, Math.PI * 2); qCtx.fill();
+      });
+      pts.forEach((p, i) => {
+        qCtx.fillStyle = '#0f172a'; qCtx.strokeStyle = '#a78bfa'; qCtx.lineWidth = 2;
+        qCtx.beginPath(); qCtx.arc(p.x, p.y, 12, 0, Math.PI * 2); qCtx.fill(); qCtx.stroke();
+        qCtx.fillStyle = '#fff'; qCtx.font = '600 9px JetBrains Mono, monospace'; qCtx.textAlign = 'center';
+        qCtx.fillText(`V${i}`, p.x, p.y + 3);
+      });
+    } else if (qMode === 'hyper') {
+      const pts = [[-130, -35], [-40, -90], [60, -40], [-70, 65], [70, 75], [160, 10]].map(([dx, dy], i) => ({
+        x: cx + dx + Math.sin(t * 1.1 + i * 1.7) * 5, y: cy + dy + Math.cos(t * 1.3 + i * 1.3) * 5 }));
+      qCtx.fillStyle = 'rgba(56,189,248,0.16)'; qCtx.strokeStyle = '#38bdf8'; qCtx.lineWidth = 1.8;
+      qCtx.beginPath(); qCtx.moveTo(pts[0].x, pts[0].y); qCtx.lineTo(pts[1].x, pts[1].y); qCtx.lineTo(pts[2].x, pts[2].y); qCtx.lineTo(pts[3].x, pts[3].y); qCtx.closePath(); qCtx.fill(); qCtx.stroke();
+      qCtx.fillStyle = 'rgba(251,191,36,0.16)'; qCtx.strokeStyle = '#fbbf24';
+      qCtx.beginPath(); qCtx.moveTo(pts[2].x, pts[2].y); qCtx.lineTo(pts[4].x, pts[4].y); qCtx.lineTo(pts[5].x, pts[5].y); qCtx.closePath(); qCtx.fill(); qCtx.stroke();
+      qCtx.font = '10px JetBrains Mono, monospace'; qCtx.textAlign = 'center';
+      qCtx.fillStyle = '#38bdf8'; qCtx.fillText('hiperarista de 4', (pts[0].x + pts[2].x) / 2 - 30, (pts[1].y + pts[3].y) / 2 + 4);
+      qCtx.fillStyle = '#fbbf24'; qCtx.fillText('hiperarista de 3', (pts[2].x + pts[4].x + pts[5].x) / 3 + 10, (pts[2].y + pts[4].y + pts[5].y) / 3 + 4);
+      pts.forEach((p, i) => {
+        qCtx.fillStyle = '#0f172a'; qCtx.strokeStyle = '#fff'; qCtx.lineWidth = 2;
+        qCtx.beginPath(); qCtx.arc(p.x, p.y, 11, 0, Math.PI * 2); qCtx.fill(); qCtx.stroke();
+        qCtx.fillStyle = '#fff'; qCtx.font = '600 9px JetBrains Mono, monospace'; qCtx.fillText(`n${i}`, p.x, p.y + 3);
+      });
+    } else {
+      const nodes = [{ x: cx, y: cy - 95, l: 'Evento A' }, { x: cx - 125, y: cy, l: 'Rama X' }, { x: cx + 125, y: cy, l: 'Rama Y' }, { x: cx, y: cy + 95, l: 'Evento B' }];
+      // de abajo (pasado) arriba (futuro): A abajo
+      nodes[0].y = cy + 95; nodes[3].y = cy - 95;
+      [[0,1],[0,2],[1,3],[2,3]].forEach(([a, b], i) => {
+        const p1 = nodes[a], p2 = nodes[b];
+        qCtx.strokeStyle = '#34d399'; qCtx.lineWidth = 2; qCtx.beginPath(); qCtx.moveTo(p1.x, p1.y); qCtx.lineTo(p2.x, p2.y); qCtx.stroke();
+        const pr = (t * 0.65 + i * 0.25) % 1;
+        qCtx.fillStyle = '#fff'; qCtx.beginPath(); qCtx.arc(p1.x + (p2.x - p1.x) * pr, p1.y + (p2.y - p1.y) * pr, 3.5, 0, Math.PI * 2); qCtx.fill();
+      });
+      qCtx.setLineDash([4, 4]); qCtx.strokeStyle = 'rgba(251,191,36,0.45)';
+      qCtx.beginPath(); qCtx.moveTo(nodes[1].x + 26, nodes[1].y); qCtx.lineTo(nodes[2].x - 26, nodes[2].y); qCtx.stroke(); qCtx.setLineDash([]);
+      qCtx.fillStyle = '#fbbf24'; qCtx.font = '11px JetBrains Mono, monospace'; qCtx.textAlign = 'center';
+      qCtx.fillText('X e Y: ninguno es «antes»', cx, cy - 8);
+      nodes.forEach((n) => {
+        qCtx.fillStyle = '#0f172a'; qCtx.strokeStyle = '#34d399'; qCtx.lineWidth = 2.2;
+        qCtx.beginPath(); qCtx.arc(n.x, n.y, 22, 0, Math.PI * 2); qCtx.fill(); qCtx.stroke();
+        qCtx.fillStyle = '#fff'; qCtx.font = '600 10px Inter, sans-serif'; qCtx.fillText(n.l, n.x, n.y + 3);
+      });
+      qCtx.fillStyle = '#64748b'; qCtx.font = '10px JetBrains Mono, monospace'; qCtx.textAlign = 'left';
+      qCtx.fillText('futuro ↑', 12, 18); qCtx.fillText('pasado ↓', 12, qH - 10);
+    }
+  }
+  registerSim(cQ, () => { ({ ctx: qCtx, w: qW, h: qH } = setupCanvas(cQ)); }, (t) => drawQuantum(t));
+  document.querySelectorAll('#quantumTabs .btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('#quantumTabs .btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+    qMode = btn.dataset.qmode;
+    const meta = {
+      spin: ['Red de espín (grafo)', 'Aristas binarias = superficies compartidas', 'Transiciones locales (espuma de espín)'],
+      hyper: ['Hipergrafo (Wolfram)', 'Hiperaristas de n nodos', 'Secuencia de reescrituras (ver §5)'],
+      dag: ['Grafo causal (DAG)', 'Dependencias dirigidas', 'Orden parcial sin «ahora» global']
+    }[qMode];
+    $('qModelName').textContent = meta[0]; $('qModelRel').textContent = meta[1]; $('qModelTime').textContent = meta[2];
+  }));
+
+  /* ============ SIM 7: HIPERGRAFO DE WOLFRAM + GRAFO CAUSAL ============ */
+  const cWS = $('canvasWSpace'), cWC = $('canvasWCausal'), wTip = $('wTip');
+  let wsCtx, wsW, wsH, wcCtx, wcW, wcH;
+  const W_MAX_EDGES = 520;
+  let W = null;
+  let wSliceU = 1, wTilt = 0, wHoverEv = -1, wAuto = false, wAutoT = 0;
+  let wView = { cx: 0, cy: 0, sc: 1 };
+
+  function wInit() {
+    W = { edges: [], events: [], pos: new Map(), nextNode: 4, gen: 0, done: false };
+    W.edges.push({ id: 0, a: 1, b: 2, born: -1, dead: -1 }, { id: 1, a: 1, b: 3, born: -1, dead: -1 });
+    W.pos.set(1, { x: 0, y: 0, vx: 0, vy: 0 }); W.pos.set(2, { x: 40, y: 10, vx: 0, vy: 0 }); W.pos.set(3, { x: -20, y: 35, vx: 0, vy: 0 });
+    wSliceU = 1; $('wSlice').value = 1000; wHoverEv = -1;
+    wView = { cx: 0, cy: 0, sc: 2 };
+    wLayoutCausal(); wComputeState(); wUI();
+  }
+  function wStep() {
+    if (W.done) return;
+    const alive = W.edges.filter(e => e.dead < 0);
+    if (alive.length * 2 > W_MAX_EDGES) { W.done = true; wUI(); return; }
+    const bySrc = new Map();
+    alive.forEach(e => { if (!bySrc.has(e.a)) bySrc.set(e.a, []); bySrc.get(e.a).push(e); });
+    const used = new Set(); const gen = W.gen + 1; let applied = 0;
+    for (const e1 of alive) {
+      if (used.has(e1.id)) continue;
+      const cands = bySrc.get(e1.a);
+      const e2 = cands.find(e => e !== e1 && !used.has(e.id));
+      if (!e2) continue;
+      used.add(e1.id); used.add(e2.id);
+      const x = e1.a, y = e1.b, z = e2.b, w = W.nextNode++;
+      const ev = { id: W.events.length, gen, consumed: [e1.id, e2.id], created: [], parents: [], x: 0.5 };
+      e1.dead = ev.id; e2.dead = ev.id;
+      [e1.born, e2.born].forEach(p => { if (p >= 0 && !ev.parents.includes(p)) ev.parents.push(p); });
+      const pairs = [[x, z], [x, w], [y, w], [z, w]];
+      pairs.forEach(([a, b]) => { const ne = { id: W.edges.length, a, b, born: ev.id, dead: -1 }; W.edges.push(ne); ev.created.push(ne.id); });
+      const px = W.pos.get(x), py = W.pos.get(y), pz = W.pos.get(z);
+      W.pos.set(w, { x: (px.x + py.x + pz.x) / 3 + (Math.random() - 0.5) * 8, y: (px.y + py.y + pz.y) / 3 + (Math.random() - 0.5) * 8, vx: 0, vy: 0 });
+      W.events.push(ev); applied++;
+    }
+    if (applied === 0) { W.done = true; } else W.gen = gen;
+    wSliceU = 1; $('wSlice').value = 1000;
+    wLayoutCausal(); wComputeState(); wUI();
+  }
+  function wLayoutCausal() {
+    const byGen = [];
+    W.events.forEach(ev => { (byGen[ev.gen] = byGen[ev.gen] || []).push(ev); });
+    byGen.forEach((arr, g) => {
+      if (!arr) return;
+      arr.forEach(ev => { ev.key = ev.parents.length ? ev.parents.reduce((s, p) => s + W.events[p].x, 0) / ev.parents.length : 0.5; ev.key += ev.id * 1e-6; });
+      arr.sort((a, b) => a.key - b.key);
+      arr.forEach((ev, i) => { ev.x = (i + 0.5) / arr.length; });
+    });
+  }
+  // f(e) = gen + tilt * (x - 0.5) * K ; pasado = f ≤ s, más cierre causal
+  function wPastSet() {
+    const G = Math.max(1, W.gen), K = G * 0.9;
+    const s = wSliceU * (G + 0.5) ;
+    const past = new Set();
+    W.events.forEach(ev => { if (ev.gen + wTilt * (ev.x - 0.5) * K <= s) past.add(ev.id); });
+    const stack = [...past];
+    while (stack.length) { const id = stack.pop(); W.events[id].parents.forEach(p => { if (!past.has(p)) { past.add(p); stack.push(p); } }); }
+    return { past, s, K };
+  }
+  let wState = { alive: [], past: new Set(), s: 0, K: 1 };
+  function wComputeState() {
+    const { past, s, K } = wPastSet();
+    const alive = W.edges.filter(e => (e.born < 0 || past.has(e.born)) && (e.dead < 0 || !past.has(e.dead)));
+    wState = { alive, past, s, K };
+    const nodes = new Set(); alive.forEach(e => { nodes.add(e.a); nodes.add(e.b); });
+    wState.nodes = [...nodes];
+    let ce = 0; past.forEach(id => ce += W.events[id].parents.length);
+    $('wNodes').textContent = nodes.size; $('wEdges').textContent = alive.length;
+    $('wEvents').textContent = `${past.size} / ${W.events.length}`; $('wCausal').textContent = ce;
+    $('wSliceVal').textContent = wSliceU >= 0.999 && wTilt === 0 ? 'final' : fmtES(s, 1);
+  }
+  function wUI() {
+    $('wGen').textContent = W.gen + (W.done ? ' (máx.)' : '');
+    $('wStep').disabled = W.done;
+  }
+  function wForces() {
+    const ids = wState.nodes; const n = ids.length; if (!n) return;
+    const P = ids.map(id => W.pos.get(id));
+    const k = 28;
+    for (let i = 0; i < n; i++) {
+      const a = P[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = P[j]; let dx = a.x - b.x, dy = a.y - b.y; let d2 = dx * dx + dy * dy + 0.01;
+        if (d2 > 90000) continue;
+        const f = (k * k) / d2 * 0.6; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f;
+      }
+    }
+    wState.alive.forEach(e => {
+      if (e.a === e.b) return;
+      const a = W.pos.get(e.a), b = W.pos.get(e.b); const dx = b.x - a.x, dy = b.y - a.y; const d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      const f = (d - k) * 0.05; const fx = dx / d * f, fy = dy / d * f; a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+    });
+    let mx = 0, my = 0; P.forEach(p => { mx += p.x; my += p.y; }); mx /= n; my /= n;
+    P.forEach(p => {
+      p.vx -= (p.x - mx) * 0.002; p.vy -= (p.y - my) * 0.002;
+      const sp = Math.hypot(p.vx, p.vy); if (sp > 6) { p.vx *= 6 / sp; p.vy *= 6 / sp; }
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.6; p.vy *= 0.6;
+    });
+  }
+  function wDrawSpace() {
+    for (let i = 0; i < 2; i++) wForces();
+    const ctx = wsCtx, w = wsW, h = wsH; ctx.clearRect(0, 0, w, h);
+    const ids = wState.nodes; if (!ids.length) return;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    ids.forEach(id => { const p = W.pos.get(id); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+    const sc = Math.min(3, Math.min((w - 40) / Math.max(30, x1 - x0), (h - 40) / Math.max(30, y1 - y0)));
+    wView.cx += ((x0 + x1) / 2 - wView.cx) * 0.15; wView.cy += ((y0 + y1) / 2 - wView.cy) * 0.15; wView.sc += (sc - wView.sc) * 0.15;
+    const T = (p) => ({ x: w / 2 + (p.x - wView.cx) * wView.sc, y: h / 2 + (p.y - wView.cy) * wView.sc });
+    const hiSet = new Set(wHoverEv >= 0 ? W.events[wHoverEv].created : []);
+    const hiCons = new Set(wHoverEv >= 0 ? W.events[wHoverEv].consumed : []);
+    const big = wState.alive.length > 200;
+    wState.alive.forEach(e => {
+      const a = T(W.pos.get(e.a)), b = T(W.pos.get(e.b)); const hi = hiSet.has(e.id);
+      ctx.strokeStyle = hi ? '#fbbf24' : 'rgba(52,211,153,.5)'; ctx.lineWidth = hi ? 2.4 : 1.1;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (!big || hi) { // punta de flecha
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 8) {
+          const ux = dx / d, uy = dy / d, tx = b.x - ux * 4, ty = b.y - uy * 4;
+          ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - ux * 6 - uy * 3, ty - uy * 6 + ux * 3); ctx.lineTo(tx - ux * 6 + uy * 3, ty - uy * 6 - ux * 3); ctx.closePath(); ctx.fill();
+        }
+      }
+    });
+    if (wHoverEv >= 0) { // relaciones que consumió (si aún se pueden dibujar)
+      W.events[wHoverEv].consumed.forEach(id => { const e = W.edges[id]; const pa = W.pos.get(e.a), pb = W.pos.get(e.b);
+        if (!pa || !pb) return; const a = T(pa), b = T(pb);
+        ctx.strokeStyle = 'rgba(167,139,250,.9)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); });
+    }
+    const r = Math.max(1.6, Math.min(5, wView.sc * 2.2));
+    ids.forEach(id => { const p = T(W.pos.get(id)); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = '#e2e8f0'; ctx.fill(); });
+    ctx.fillStyle = '#64748b'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'left';
+    ctx.fillText(wHoverEv >= 0 ? `Evento #${wHoverEv}: creó (ámbar), consumió (violeta)` : 'puntos = átomos de espacio · flechas = relaciones', 10, h - 10);
+    void hiCons;
+  }
+  function wCausalPos(ev) {
+    const G = Math.max(1, W.gen), padX = 22, padT = 20, padB = 24;
+    return { x: padX + ev.x * (wcW - 2 * padX), y: wcH - padB - ((ev.gen - 0.5) / G) * (wcH - padT - padB) };
+  }
+  function wCone(id) {
+    const past = new Set(), fut = new Set();
+    const st = [id]; while (st.length) { const e = st.pop(); W.events[e].parents.forEach(p => { if (!past.has(p)) { past.add(p); st.push(p); } }); }
+    const kids = new Map(); W.events.forEach(ev => ev.parents.forEach(p => { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(ev.id); }));
+    const st2 = [id]; while (st2.length) { const e = st2.pop(); (kids.get(e) || []).forEach(c => { if (!fut.has(c)) { fut.add(c); st2.push(c); } }); }
+    return { past, fut };
+  }
+  let wConeCache = { id: -2, past: new Set(), fut: new Set() };
+  function wDrawCausal() {
+    const ctx = wcCtx, w = wcW, h = wcH; ctx.clearRect(0, 0, w, h);
+    if (!W.events.length) {
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Aún no hay eventos. Pulsa «＋ Una generación».', w / 2, h / 2); return;
+    }
+    if (wConeCache.id !== wHoverEv) { wConeCache = wHoverEv >= 0 ? Object.assign({ id: wHoverEv }, wCone(wHoverEv)) : { id: -1, past: new Set(), fut: new Set() }; }
+    const P = W.events.map(wCausalPos);
+    const many = W.events.length > 150;
+    W.events.forEach((ev, i) => ev.parents.forEach(p => {
+      const inCone = (wConeCache.past.has(p) && (wConeCache.past.has(i) || i === wHoverEv)) || ((wConeCache.fut.has(i)) && (wConeCache.fut.has(p) || p === wHoverEv));
+      ctx.strokeStyle = inCone ? (wConeCache.past.has(p) && !wConeCache.fut.has(i) ? 'rgba(251,191,36,.8)' : 'rgba(56,189,248,.8)') : (wState.past.has(i) ? 'rgba(148,163,184,.35)' : 'rgba(148,163,184,.12)');
+      ctx.lineWidth = inCone ? 1.6 : (many ? 0.6 : 1);
+      ctx.beginPath(); ctx.moveTo(P[p].x, P[p].y); ctx.lineTo(P[i].x, P[i].y); ctx.stroke();
+    }));
+    const r = many ? 2.6 : 4;
+    W.events.forEach((ev, i) => {
+      let col = wState.past.has(i) ? '#34d399' : 'rgba(100,116,139,.6)';
+      if (wConeCache.past.has(i)) col = '#fbbf24'; if (wConeCache.fut.has(i)) col = '#38bdf8'; if (i === wHoverEv) col = '#fff';
+      ctx.beginPath(); ctx.arc(P[i].x, P[i].y, i === wHoverEv ? r + 2.5 : r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    });
+    // foliación
+    const G = Math.max(1, W.gen), padX = 22, padT = 20, padB = 24;
+    const yOf = (xn) => { const g = wState.s - wTilt * (xn - 0.5) * wState.K; return h - padB - ((g - 0.5) / G) * (h - padT - padB); };
+    ctx.strokeStyle = '#f472b6'; ctx.setLineDash([7, 5]); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(padX - 10, yOf(-0.02)); ctx.lineTo(w - padX + 10, yOf(1.02)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#f472b6'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+    ctx.fillText('corte «ahora»', w - 8, Math.max(12, Math.min(h - 30, yOf(1) - 6)));
+    ctx.fillStyle = '#64748b'; ctx.textAlign = 'left'; ctx.fillText('futuro ↑', 8, 12); ctx.fillText('pasado ↓ (gen. 1)', 8, h - 8);
+  }
+  registerSim(cWS, () => { ({ ctx: wsCtx, w: wsW, h: wsH } = setupCanvas(cWS)); }, (t, dt) => {
+    if (wAuto) { wAutoT += dt; if (wAutoT > 1.1) { wAutoT = 0; wStep(); if (W.done) { wAuto = false; $('wAuto').textContent = '▶ Automático'; $('wAuto').classList.remove('active'); } } }
+    wDrawSpace();
+  });
+  registerSim(cWC, () => { ({ ctx: wcCtx, w: wcW, h: wcH } = setupCanvas(cWC)); }, wDrawCausal);
+  const wcMove = (e) => {
+    const rc = cWC.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+    let best = -1, bd = 12;
+    W.events.forEach((ev, i) => { const p = wCausalPos(ev); const d = Math.hypot(p.x - mx, p.y - my); if (d < bd) { bd = d; best = i; } });
+    wHoverEv = best;
+    if (best >= 0) {
+      const ev = W.events[best]; const c = W.edges[ev.consumed[0]], d = W.edges[ev.consumed[1]];
+      const cone = wCone(best);
+      wTip.innerHTML = `<b>Evento #${best}</b> · generación ${ev.gen}<br>Consumió {${c.a},${c.b}} y {${d.a},${d.b}} · creó 4 relaciones<br><span style="color:#fbbf24">Cono pasado: ${cone.past.size}</span> · <span style="color:#38bdf8">cono futuro: ${cone.fut.size}</span>`;
+      wTip.style.left = Math.min(mx + 12, wcW - 250) + 'px'; wTip.style.top = Math.max(4, my - 60) + 'px'; wTip.classList.add('visible');
+    } else wTip.classList.remove('visible');
+  };
+  cWC.addEventListener('pointermove', wcMove); cWC.addEventListener('pointerdown', wcMove);
+
+  cWC.addEventListener('pointerleave', () => { wHoverEv = -1; wTip.classList.remove('visible'); });
+  $('wStep').addEventListener('click', wStep);
+  $('wReset').addEventListener('click', () => { wAuto = false; $('wAuto').textContent = '▶ Automático'; $('wAuto').classList.remove('active'); wInit(); });
+  $('wAuto').addEventListener('click', () => { wAuto = !wAuto; wAutoT = 1; $('wAuto').textContent = wAuto ? '⏸ Pausa' : '▶ Automático'; $('wAuto').classList.toggle('active', wAuto); });
+  $('wSlice').addEventListener('input', (e) => { wSliceU = e.target.value / 1000; wComputeState(); });
+  $('wTilt').addEventListener('input', (e) => { wTilt = e.target.value / 100; $('wTiltVal').textContent = fmtES(wTilt, 2); wComputeState(); });
+  wInit();
+  for (let i = 0; i < 4; i++) wStep();
+
+  /* ============ HOLARQUÍA (DRILL-DOWN POR NODO) ============ */
+  const HOL_LEVELS = {
+    3: {
+      tag: 'Nivel 3 · Macro / Conciencia', title: 'Conciencia y Memoria', color: '#38bdf8',
+      scale: '~10⁻¹ – 10⁰ m', time: 'Flujo consciente (subjetivo)',
+      holon: 'Red macroscópica de procesos neuronales que enlaza huellas del pasado con predicciones del futuro.',
+      hidden: 'Billones de colisiones térmicas moleculares y fluctuaciones en las sinapsis.',
+      emerges: 'Sensación viva del presente, memoria biográfica e identidad temporal.',
+      eq: 'Memoria(pasado) + Predicción(futuro) → Flujo',
+      instr: '💡 Haz clic en un nodo para entrar en él (Nivel 2: Termodinámica).',
+      chips: [['Flujo vivido', 'on'], ['Dirección', 'on'], ['Presente', 'part'], ['Ritmo único', 'part'], ['Orden causal', 'on'], ['Continuidad', 'on'], ['Variable t', 'on']],
+      nodes: [
+        { l: 'Cerebro', s: 'Red predictiva', x: 0.5, y: 0.48, r: 30 },
+        { l: 'Presente', s: 'Integración', x: 0.24, y: 0.30, r: 22 },
+        { l: 'Pasado', s: 'Huellas / memoria', x: 0.24, y: 0.70, r: 22 },
+        { l: 'Futuro', s: 'Simulación', x: 0.76, y: 0.30, r: 22 },
+        { l: 'Entorno', s: 'Flujo de energía', x: 0.76, y: 0.70, r: 22 }
+      ],
+      edges: [[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[2,4],[3,4]]
+    },
+    2: {
+      tag: 'Nivel 2 · Materia / Termodinámica', title: 'Moléculas y Entropía', color: '#fbbf24',
+      scale: '~10⁻⁹ – 10⁻⁶ m', time: 'Flecha del tiempo (ΔS ≥ 0)',
+      holon: 'Enjambre de moléculas en agitación térmica constante. Al desenfocar surge la entropía.',
+      hidden: 'Posición y velocidad exactas de cada partícula, y la reversibilidad de cada choque.',
+      emerges: 'Irreversibilidad estadística, calor, temperatura y dirección pasado → futuro.',
+      eq: 'S = k_B · ln(W)   |   ΔS ≥ 0',
+      instr: '💡 Haz clic en una molécula para entrar en ella (Nivel 1: Partículas y Campos).',
+      chips: [['Flujo vivido', 'off'], ['Dirección', 'on'], ['Presente', 'part'], ['Ritmo único', 'part'], ['Orden causal', 'on'], ['Continuidad', 'on'], ['Variable t', 'on']],
+      nodes: [
+        { l: 'H₂O (A)', s: 'Energía cinética', x: 0.22, y: 0.32, r: 19 },
+        { l: 'O₂ (B)', s: 'Colisión', x: 0.46, y: 0.24, r: 20 },
+        { l: 'Cúmulo S', s: 'Dispersión ΔS', x: 0.72, y: 0.36, r: 22 },
+        { l: 'N₂ (C)', s: 'Agitación', x: 0.30, y: 0.68, r: 19 },
+        { l: 'CO₂ (D)', s: 'Calor', x: 0.56, y: 0.72, r: 20 },
+        { l: 'Equilibrio', s: 'Máx. entropía', x: 0.80, y: 0.68, r: 18 }
+      ],
+      edges: [[0,1],[1,2],[0,3],[1,3],[2,5],[3,4],[4,5],[2,4]]
+    },
+    1: {
+      tag: 'Nivel 1 · Partículas / Campos', title: 'Átomos, Quarks y Campos', color: '#34d399',
+      scale: '~10⁻¹⁸ – 10⁻¹⁰ m', time: 'Orden parcial / conos de luz (DAG)',
+      holon: 'Quarks, gluones y campos cuánticos interactuando mediante dependencias causales (v ≤ c).',
+      hidden: 'La granularidad discreta de la red de espín a escala de Planck.',
+      emerges: 'Causalidad relativista, conos de luz y ausencia de un «ahora» global.',
+      eq: 'ds² = −c²dt² + dx² + dy² + dz²',
+      instr: '💡 Haz clic en una partícula para entrar en ella (Nivel 0: escala de Planck).',
+      chips: [['Flujo vivido', 'off'], ['Dirección', 'off'], ['Presente', 'off'], ['Ritmo único', 'off'], ['Orden causal', 'part'], ['Continuidad', 'on'], ['Variable t', 'part']],
+      nodes: [
+        { l: 'Quark up', s: 'Evento A', x: 0.50, y: 0.78, r: 21 },
+        { l: 'Gluón', s: 'Rama X', x: 0.28, y: 0.50, r: 19 },
+        { l: 'Fotón', s: 'Rama Y', x: 0.72, y: 0.50, r: 19 },
+        { l: 'Quark down', s: 'Evento B', x: 0.50, y: 0.22, r: 21 }
+      ],
+      edges: [[0,1],[0,2],[1,3],[2,3]]
+    },
+    0: {
+      tag: 'Nivel 0 · Escala de Planck', title: 'Redes de Espín sin Tiempo', color: '#a78bfa',
+      scale: '~1,6 × 10⁻³⁵ m', time: 'Inexistente (sin variable t)',
+      holon: 'Grafo cuántico discreto de cuantos de volumen y relaciones puras de adyacencia.',
+      hidden: 'Es el nivel fundamental del modelo: no hay fondo espacial ni reloj externo.',
+      emerges: 'Solo relaciones y transiciones locales (espuma de espín).',
+      eq: 'Ĥ |Ψ⟩ = 0   (Wheeler–DeWitt)',
+      instr: '🌌 Has llegado a la escala de Planck. Usa Drill-Up para subir y ver cómo emerge el tiempo.',
+      chips: [['Flujo vivido', 'off'], ['Dirección', 'off'], ['Presente', 'off'], ['Ritmo único', 'off'], ['Orden causal', 'off'], ['Continuidad', 'off'], ['Variable t', 'off']],
+      nodes: [
+        { l: 'V₀', s: 'j=1/2', x: 0.50, y: 0.50, r: 16 }, { l: 'V₁', s: 'j=1', x: 0.30, y: 0.30, r: 14 },
+        { l: 'V₂', s: 'j=1/2', x: 0.70, y: 0.30, r: 14 }, { l: 'V₃', s: 'j=3/2', x: 0.78, y: 0.62, r: 15 },
+        { l: 'V₄', s: 'j=1', x: 0.50, y: 0.80, r: 14 }, { l: 'V₅', s: 'j=1/2', x: 0.22, y: 0.62, r: 14 }
+      ],
+      edges: [[0,1],[0,2],[0,3],[0,4],[0,5],[1,2],[2,3],[3,4],[4,5],[5,1]]
+    }
+  };
+  const PARENT_HINT = {
+    'Cerebro': 'Dentro del cerebro: moléculas de neurotransmisores y agua chocando.',
+    'Presente': 'El «ahora» integrado no es una cosa: por dentro son moléculas en agitación.',
+    'Pasado': 'Una huella de memoria es, por dentro, un cambio molecular estable en una sinapsis.',
+    'Futuro': 'La simulación del futuro también corre sobre moléculas reales que se disipan.',
+    'Entorno': 'El entorno es gas, luz y calor: moléculas intercambiando energía.'
+  };
+  const cHol = $('canvasHolarchy'), holTip = $('holTooltip');
+  let holCtx, holW, holH, hLvl = 3, hTarget = 3, hProg = 1, hDir = 0, hHover = -1, hZoom = { x: 0.5, y: 0.5 }, hPath = [];
+  let globalTime = 0;
+
+  function getHolPos(lvlId, n, idx, t) {
+    const amp = lvlId === 2 ? 7 : 3;
+    return { x: n.x * holW + Math.sin(t * 1.4 + idx * 1.8) * amp, y: n.y * holH + Math.cos(t * 1.2 + idx * 2.1) * amp };
+  }
+  function drawHolLevel(lvlId, scale, alpha, t, interactive, ox, oy) {
+    const L = HOL_LEVELS[lvlId];
+    holCtx.save(); holCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    holCtx.translate(ox, oy); holCtx.scale(scale, scale); holCtx.translate(-ox, -oy);
+    const pos = L.nodes.map((n, i) => getHolPos(lvlId, n, i, t));
+    L.edges.forEach(([a, b], i) => {
+      holCtx.strokeStyle = L.color + '55'; holCtx.lineWidth = 1.6;
+      holCtx.beginPath(); holCtx.moveTo(pos[a].x, pos[a].y); holCtx.lineTo(pos[b].x, pos[b].y); holCtx.stroke();
+      if (lvlId === 1) { // flechas causales hacia arriba
+        const dx = pos[b].x - pos[a].x, dy = pos[b].y - pos[a].y, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+        const tx = pos[b].x - ux * 22, ty = pos[b].y - uy * 22;
+        holCtx.fillStyle = L.color; holCtx.beginPath(); holCtx.moveTo(tx, ty); holCtx.lineTo(tx - ux * 8 - uy * 4, ty - uy * 8 + ux * 4); holCtx.lineTo(tx - ux * 8 + uy * 4, ty - uy * 8 - ux * 4); holCtx.fill();
+      }
+      const pr = (t * 0.55 + i * 0.23) % 1;
+      holCtx.fillStyle = L.color; holCtx.beginPath();
+      holCtx.arc(pos[a].x + (pos[b].x - pos[a].x) * pr, pos[a].y + (pos[b].y - pos[a].y) * pr, 2.5, 0, Math.PI * 2); holCtx.fill();
+    });
+    L.nodes.forEach((n, i) => {
+      const p = pos[i], hov = interactive && i === hHover, r = n.r * (hov ? 1.15 : 1);
+      holCtx.fillStyle = '#0f172a'; holCtx.strokeStyle = hov ? '#fff' : L.color; holCtx.lineWidth = hov ? 2.6 : 1.8;
+      holCtx.beginPath(); holCtx.arc(p.x, p.y, r, 0, Math.PI * 2); holCtx.fill(); holCtx.stroke();
+      if (lvlId > 0) { // mini-grafo interno: el nodo es un grafo
+        holCtx.strokeStyle = L.color + '77'; holCtx.lineWidth = 1;
+        const pts = [[-0.45, -0.15], [0.35, -0.35], [0.15, 0.4], [-0.2, 0.3]];
+        holCtx.beginPath();
+        [[0,1],[1,2],[2,3],[3,0],[0,2]].forEach(([a, b]) => { holCtx.moveTo(p.x + pts[a][0] * r, p.y + pts[a][1] * r); holCtx.lineTo(p.x + pts[b][0] * r, p.y + pts[b][1] * r); });
+        holCtx.stroke();
+        holCtx.fillStyle = L.color; pts.forEach(q => { holCtx.beginPath(); holCtx.arc(p.x + q[0] * r, p.y + q[1] * r, 1.6, 0, Math.PI * 2); holCtx.fill(); });
+      }
+      holCtx.fillStyle = '#f8fafc'; holCtx.font = '600 11.5px Inter, sans-serif'; holCtx.textAlign = 'center';
+      holCtx.fillText(n.l, p.x, p.y + r + 15);
+      holCtx.fillStyle = '#94a3b8'; holCtx.font = '9.5px JetBrains Mono, monospace'; holCtx.fillText(n.s, p.x, p.y + r + 27);
+    });
+    holCtx.restore();
+  }
+  function updateHolUI(lvlId) {
+    const L = HOL_LEVELS[lvlId];
+    $('hInspTag').textContent = L.tag; $('hInspTag').style.color = L.color;
+    $('hInspTitle').textContent = L.title; $('hInspTime').textContent = L.time;
+    $('hInspStatusBox').style.borderLeftColor = L.color;
+    $('hInspHolon').textContent = L.holon; $('hInspHidden').textContent = L.hidden; $('hInspEmerges').textContent = L.emerges;
+    $('hInspEq').textContent = L.eq; $('hInspEq').style.color = L.color;
+    $('holHudInstr').textContent = L.instr; $('holHudScale').textContent = L.scale;
+    $('hInspChips').innerHTML = L.chips.map(([n, s]) => `<span class="chip ${s}">${n}</span>`).join('');
+    const parent = hPath.length ? hPath[hPath.length - 1] : null;
+    $('hInspInside').textContent = parent ? (PARENT_HINT[parent] || `Estás dentro del nodo «${parent}» del nivel superior: este grafo es su estructura interna.`) : '';
+    $('holPath').innerHTML = 'Ruta: <b>Universo observable</b>' + hPath.map(p => ` › <b>${p}</b>`).join('');
+    $('btnHolUp').disabled = lvlId === 3; $('btnHolDown').disabled = lvlId === 0;
+    document.querySelectorAll('#holBreadcrumbs .btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.hlevel, 10) === lvlId));
+    document.querySelectorAll('#holTable tbody tr').forEach(tr => tr.classList.toggle('row-active', parseInt(tr.dataset.hlevel, 10) === lvlId));
+  }
+  function goHol(next, nodeIdx) {
+    if (next < 0 || next > 3 || next === hTarget || hProg < 1) return;
+    if (next < hLvl) { // bajar
+      const steps = hLvl - next;
+      for (let s = 0; s < steps; s++) {
+        const L = HOL_LEVELS[hLvl - s];
+        const idx = (s === 0 && nodeIdx !== undefined) ? nodeIdx : 0;
+        hPath.push(L.nodes[idx].l);
+      }
+      const n = HOL_LEVELS[hLvl].nodes[nodeIdx !== undefined ? nodeIdx : 0];
+      hZoom = { x: n.x, y: n.y }; hDir = -1;
+    } else {
+      hPath = hPath.slice(0, Math.max(0, hPath.length - (next - hLvl)));
+      hZoom = { x: 0.5, y: 0.5 }; hDir = 1;
+    }
+    hTarget = next; hProg = 0; hHover = -1; holTip.classList.remove('visible');
+    updateHolUI(next);
+  }
+  function holHit(mx, my) {
+    const L = HOL_LEVELS[hLvl];
+    for (let i = 0; i < L.nodes.length; i++) { const p = getHolPos(hLvl, L.nodes[i], i, globalTime); if (Math.hypot(mx - p.x, my - p.y) <= L.nodes[i].r * 1.3) return i; }
+    return -1;
+  }
+  function drawHol(t, dt) {
+    holCtx.clearRect(0, 0, holW, holH);
+    const ox = hZoom.x * holW, oy = hZoom.y * holH;
+    if (hProg < 1) {
+      hProg = Math.min(1, hProg + dt * 1.8);
+      const e = 1 - Math.pow(1 - hProg, 3);
+      if (hDir < 0) { // entrar: el nivel actual se amplía hacia el nodo, el nuevo crece desde él
+        drawHolLevel(hLvl, 1 + e * 5, 1 - e * 1.4, t, false, ox, oy);
+        drawHolLevel(hTarget, 0.12 + e * 0.88, e, t, false, ox + (holW / 2 - ox) * e, oy + (holH / 2 - oy) * e);
+      } else {
+        drawHolLevel(hLvl, 1 - e * 0.8, 1 - e * 1.3, t, false, holW / 2, holH / 2);
+        drawHolLevel(hTarget, 2.6 - e * 1.6, e, t, false, holW / 2, holH / 2);
+      }
+      if (hProg >= 1) hLvl = hTarget;
+    } else drawHolLevel(hLvl, 1, 1, t, true, holW / 2, holH / 2);
+  }
+  registerSim(cHol, () => { ({ ctx: holCtx, w: holW, h: holH } = setupCanvas(cHol)); }, drawHol);
+  $('btnHolUp').addEventListener('click', () => goHol(hLvl + 1));
+  $('btnHolDown').addEventListener('click', () => goHol(hLvl - 1, 0));
+  document.querySelectorAll('#holBreadcrumbs .btn').forEach(b => b.addEventListener('click', () => goHol(parseInt(b.dataset.hlevel, 10), 0)));
+  document.querySelectorAll('#holTable tbody tr').forEach(tr => tr.addEventListener('click', () => goHol(parseInt(tr.dataset.hlevel, 10), 0)));
+  const holMove = (e) => {
+    if (hProg < 1) return;
+    const rc = cHol.getBoundingClientRect(), mx = e.clientX - rc.left, my = e.clientY - rc.top;
+    const f = holHit(mx, my); hHover = f;
+    if (f >= 0) {
+      $('holTooltipName').textContent = HOL_LEVELS[hLvl].nodes[f].l;
+      $('holTooltipHint').textContent = hLvl > 0 ? 'Clic → entrar en este nodo' : 'Escala fundamental';
+      holTip.style.left = `${mx}px`; holTip.style.top = `${my}px`; holTip.classList.add('visible');
+      cHol.style.cursor = hLvl > 0 ? 'pointer' : 'default';
+    } else { holTip.classList.remove('visible'); cHol.style.cursor = 'default'; }
+  };
+  cHol.addEventListener('pointermove', holMove); cHol.addEventListener('pointerdown', holMove);
+
+  cHol.addEventListener('pointerleave', () => { hHover = -1; holTip.classList.remove('visible'); });
+  cHol.addEventListener('click', (e) => {
+    const rc = cHol.getBoundingClientRect(); const f = holHit(e.clientX - rc.left, e.clientY - rc.top);
+    if (f >= 0 && hLvl > 0) goHol(hLvl - 1, f);
+  });
+  updateHolUI(3);
+
+  /* ============ SIM 8: COARSE-GRAINING DE GRAFO ============ */
+  const cCG = $('canvasCG');
+  let cgCtx, cgW, cgH, cgU = 0, CG = null;
+  const CG_COLS = ['#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#f472b6'];
+  function cgBuild() {
+    const K = 5, nodes = [], edges = [];
+    for (let c = 0; c < K; c++) {
+      const n = 6 + Math.floor(Math.random() * 4);
+      const ang = c / K * Math.PI * 2 - Math.PI / 2;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, rr = 0.25 + Math.random() * 0.75;
+        nodes.push({ c, ox: Math.cos(a) * rr, oy: Math.sin(a) * rr, ph: Math.random() * 6.28, cx: Math.cos(ang), cy: Math.sin(ang) });
+      }
+    }
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const same = nodes[i].c === nodes[j].c;
+      if (Math.random() < (same ? 0.55 : 0.035)) edges.push([i, j]);
+    }
+    const sizes = Array(K).fill(0); nodes.forEach(n => sizes[n.c]++);
+    const internal = Array(K).fill(0); const inter = {};
+    edges.forEach(([a, b]) => { const ca = nodes[a].c, cb = nodes[b].c; if (ca === cb) internal[ca]++; else { const k = Math.min(ca, cb) + '-' + Math.max(ca, cb); inter[k] = (inter[k] || 0) + 1; } });
+    CG = { K, nodes, edges, sizes, internal, inter };
+  }
+  function drawCG(t) {
+    const ctx = cgCtx, w = cgW, h = cgH; ctx.clearRect(0, 0, w, h);
+    const R = Math.min(w * 0.3, h * 0.34), cr = Math.min(w, h) * 0.12, u = cgU, cx0 = w / 2, cy0 = h / 2 + 6;
+    const jit = (1 - u) * 4;
+    const P = CG.nodes.map(n => {
+      const ccx = cx0 + n.cx * R, ccy = cy0 + n.cy * R;
+      const px = ccx + n.ox * cr + Math.sin(t * 3 + n.ph) * jit, py = ccy + n.oy * cr + Math.cos(t * 2.6 + n.ph * 1.3) * jit;
+      return { x: px + (ccx - px) * u, y: py + (ccy - py) * u, ccx, ccy };
+    });
+    // enlaces
+    CG.edges.forEach(([a, b]) => {
+      const same = CG.nodes[a].c === CG.nodes[b].c;
+      const al = same ? Math.max(0, 0.5 * (1 - u * 1.4)) : 0.35 * (1 - Math.max(0, u - 0.75) * 4);
+      if (al <= 0.01) return;
+      ctx.strokeStyle = same ? CG_COLS[CG.nodes[a].c] : '#94a3b8'; ctx.globalAlpha = al; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    // superenlaces
+    if (u > 0.6) {
+      const a2 = Math.min(1, (u - 0.6) / 0.3);
+      Object.entries(CG.inter).forEach(([k, wgt]) => {
+        const [ca, cb] = k.split('-').map(Number);
+        const A = { x: cx0 + Math.cos(ca / CG.K * Math.PI * 2 - Math.PI / 2) * R, y: cy0 + Math.sin(ca / CG.K * Math.PI * 2 - Math.PI / 2) * R };
+        const B = { x: cx0 + Math.cos(cb / CG.K * Math.PI * 2 - Math.PI / 2) * R, y: cy0 + Math.sin(cb / CG.K * Math.PI * 2 - Math.PI / 2) * R };
+        ctx.globalAlpha = a2; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1 + wgt * 1.4;
+        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc((A.x + B.x) / 2, (A.y + B.y) / 2, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '600 10px JetBrains Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText(wgt, (A.x + B.x) / 2, (A.y + B.y) / 2 + 3.5);
+      });
+      ctx.globalAlpha = 1;
+    }
+    // nodos
+    const nr = 4.5 * (1 - u * 0.7);
+    CG.nodes.forEach((n, i) => { if (u > 0.92) return; ctx.globalAlpha = 1 - Math.max(0, u - 0.7) * 4.5; ctx.fillStyle = CG_COLS[n.c]; ctx.beginPath(); ctx.arc(P[i].x, P[i].y, nr, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    // supernodos
+    if (u > 0.55) {
+      const a3 = Math.min(1, (u - 0.55) / 0.35);
+      for (let c = 0; c < CG.K; c++) {
+        const ang = c / CG.K * Math.PI * 2 - Math.PI / 2, x = cx0 + Math.cos(ang) * R, y = cy0 + Math.sin(ang) * R;
+        const rad = 10 + Math.sqrt(CG.sizes[c]) * 6;
+        ctx.globalAlpha = a3; ctx.fillStyle = '#0f172a'; ctx.strokeStyle = CG_COLS[c]; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = CG_COLS[c]; ctx.font = '700 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`Holón ${c + 1}`, x, y + 4);
+        ctx.font = '9.5px JetBrains Mono, monospace';
+        const lbl = `${CG.sizes[c]} nodos · ${CG.internal[c]} enl. ocultos`, tw = ctx.measureText(lbl).width;
+        ctx.fillStyle = 'rgba(7,11,20,.9)'; ctx.fillRect(x - tw / 2 - 4, y + rad + 3, tw + 8, 14);
+        ctx.fillStyle = '#94a3b8'; ctx.fillText(lbl, x, y + rad + 13);
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      for (let c = 0; c < CG.K; c++) {
+        const ang = c / CG.K * Math.PI * 2 - Math.PI / 2, x = cx0 + Math.cos(ang) * R, y = cy0 + Math.sin(ang) * R;
+        ctx.strokeStyle = CG_COLS[c] + '30'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, y, cr * 1.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+  function cgUI() {
+    const N = CG.nodes.length, E = CG.edges.length, inner = CG.internal.reduce((a, b) => a + b, 0), nInter = Object.keys(CG.inter).length;
+    const macro = cgU > 0.85;
+    $('cgNodes').textContent = macro ? `${CG.K} supernodos` : N;
+    $('cgEdges').textContent = macro ? `${nInter} superenlaces` : E;
+    $('cgHidden').textContent = cgU > 0.5 ? inner : 0;
+    $('cgDesc').textContent = cgU < 0.3 ? 'Microestado completo' : (cgU < 0.85 ? 'Desenfocando…' : 'Macroestado: holones');
+  }
+  registerSim(cCG, () => { ({ ctx: cgCtx, w: cgW, h: cgH } = setupCanvas(cCG)); }, drawCG);
+  $('cgZoom').addEventListener('input', (e) => { cgU = e.target.value / 100; cgUI(); });
+  $('cgNew').addEventListener('click', () => { cgBuild(); cgUI(); });
+  cgBuild(); cgUI();
+
+  /* ============ SIM 9: NO CONMUTATIVIDAD ============ */
+  const cNC = $('canvasNC');
+  let ncCtx, ncW, ncH;
+  const OPS = { r90: [[0, -1], [1, 0]], r180: [[-1, 0], [0, -1]], fh: [[-1, 0], [0, 1]], fv: [[1, 0], [0, -1]] };
+  const OPN = { r90: 'Girar 90°', r180: 'Girar 180°', fh: 'Reflejar ↔', fv: 'Reflejar ↕' };
+  const SHAPE = [[-0.5, -1], [0.5, -1], [0.5, -0.6], [-0.1, -0.6], [-0.1, -0.15], [0.35, -0.15], [0.35, 0.25], [-0.1, 0.25], [-0.1, 1], [-0.5, 1]]; // letra F
+  const mul = (A, B) => [[A[0][0] * B[0][0] + A[0][1] * B[1][0], A[0][0] * B[0][1] + A[0][1] * B[1][1]], [A[1][0] * B[0][0] + A[1][1] * B[1][0], A[1][0] * B[0][1] + A[1][1] * B[1][1]]];
+  function drawShape(ctx, M, x, y, s, col) {
+    ctx.beginPath();
+    SHAPE.forEach(([px, py], i) => { const qx = M[0][0] * px + M[0][1] * py, qy = M[1][0] * px + M[1][1] * py; if (i) ctx.lineTo(x + qx * s, y + qy * s); else ctx.moveTo(x + qx * s, y + qy * s); });
+    ctx.closePath(); ctx.fillStyle = col + '33'; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+  }
+  function drawNC() {
+    const ctx = ncCtx, w = ncW, h = ncH; ctx.clearRect(0, 0, w, h);
+    const a = $('ncA').value, b = $('ncB').value, A = OPS[a], B = OPS[b];
+    const I = [[1, 0], [0, 1]];
+    const s = Math.min(h * 0.16, w * 0.07), rows = [[a, b, A, B, '#38bdf8'], [b, a, B, A, '#fbbf24']];
+    rows.forEach(([n1, n2, M1, M2, col], r) => {
+      const y = h * (0.28 + r * 0.46);
+      const xs = [w * 0.12, w * 0.42, w * 0.78];
+      drawShape(ctx, I, xs[0], y, s, '#94a3b8');
+      drawShape(ctx, M1, xs[1], y, s, col);
+      drawShape(ctx, mul(M2, M1), xs[2], y, s, col);
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.fillStyle = '#94a3b8'; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+      [[xs[0], xs[1], n1], [xs[1], xs[2], n2]].forEach(([x1, x2, lab]) => {
+        ctx.beginPath(); ctx.moveTo(x1 + s * 0.9, y); ctx.lineTo(x2 - s * 0.9, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x2 - s * 0.9, y); ctx.lineTo(x2 - s * 0.9 - 6, y - 4); ctx.lineTo(x2 - s * 0.9 - 6, y + 4); ctx.fill();
+        ctx.fillText(OPN[lab], (x1 + x2) / 2, y - 8);
+      });
+      ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = '600 10.5px Inter, sans-serif';
+      ctx.fillText(r === 0 ? 'Orden 1' : 'Orden 2', 6, y - s - 6);
+    });
+    const R1 = mul(B, A), R2 = mul(A, B);
+    const same = R1.every((row, i) => row.every((v, j) => v === R2[i][j]));
+    const el = $('ncRes'); el.textContent = same ? 'Coinciden: estas dos operaciones conmutan' : 'Distintos: el orden importa (no conmutan)';
+    el.style.color = same ? '#34d399' : '#fbbf24';
+  }
+  registerSim(cNC, () => { ({ ctx: ncCtx, w: ncW, h: ncH } = setupCanvas(cNC)); drawNC(); }, () => {});
+  $('ncA').addEventListener('change', drawNC); $('ncB').addEventListener('change', drawNC);
+
+  /* ============ SIM 10: BARAJA ============ */
+  const SUITS = [['♥', 'red', 0], ['♦', 'red', 1], ['♠', 'black', 2], ['♣', 'black', 3]];
+  const VALS = ['A', '2', '3', '4'];
+  let deck = [], deckView = 'color';
+  SUITS.forEach(s => VALS.forEach((v, i) => deck.push({ v, n: i + 1, suit: s[0], col: s[1], si: s[2] })));
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function sortByColor() { const r = shuffle(deck.filter(c => c.col === 'red')), b = shuffle(deck.filter(c => c.col === 'black')); deck = r.concat(b); }
+  function sortByNum() { deck = shuffle(deck.slice()).sort((a, b) => a.n - b.n); }
+  function keyOf(c) { return deckView === 'color' ? (c.col === 'red' ? 0 : 1) : (deckView === 'num' ? c.n : c.si); }
+  function disorder() {
+    let inv = 0, tot = 0;
+    for (let i = 0; i < deck.length; i++) for (let j = i + 1; j < deck.length; j++) {
+      const a = keyOf(deck[i]), b = keyOf(deck[j]); if (a !== b) { tot++; if (a > b) inv++; }
+    }
+    return tot ? inv / tot : 0;
+  }
+  function renderDeck() {
+    const el = $('deck'); el.className = 'deck view-' + deckView;
+    el.innerHTML = deck.map(c => `<div class="pcard ${c.col}">${c.v}<small>${c.suit}</small></div>`).join('');
+    const d = disorder(); const lab = $('deckDis');
+    lab.textContent = `${fmtES(d, 2)} · ${d < 0.1 ? 'muy ordenada' : (d < 0.3 ? 'algo ordenada' : 'desordenada')}`;
+    lab.style.color = d < 0.1 ? '#34d399' : (d < 0.3 ? '#fbbf24' : '#a78bfa');
+  }
+  document.querySelectorAll('#deckView .btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#deckView .btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); deckView = b.dataset.v; renderDeck();
+  }));
+  $('deckSortColor').addEventListener('click', () => { sortByColor(); renderDeck(); });
+  $('deckSortNum').addEventListener('click', () => { sortByNum(); renderDeck(); });
+  $('deckShuffle').addEventListener('click', () => { shuffle(deck); renderDeck(); });
+  sortByColor(); renderDeck();
+
+  /* ============ SIM 11: BARRERAS ============ */
+  const cBar = $('canvasBarrier');
+  let barCtx, barW, barH, barMode = 'wood', barIgnited = false, barProgress = 0;
+  function updateBarUI() {
+    const sys = $('barSysLabel'), st = $('barStateLabel'), ent = $('barEntropyLabel');
+    if (barMode === 'wood') {
+      sys.textContent = 'Pila de leña (barrera química)';
+      st.textContent = barIgnited ? 'Combustión en curso' : 'Metaestable (retenido)';
+      ent.textContent = barIgnited ? 'Alta (calor, humo y ceniza)' : 'Baja (orden químico)';
+    } else {
+      sys.textContent = 'Nube de hidrógeno (barrera gravitatoria)';
+      st.textContent = barIgnited ? 'Fusión termonuclear activa' : 'Flotando (difusa)';
+      ent.textContent = barIgnited ? 'Muy alta (luz y radiación estelar)' : 'Baja (átomos aislados)';
+    }
+  }
+  function drawBarrier(t, dt) {
+    const ctx = barCtx; ctx.clearRect(0, 0, barW, barH);
+    if (barIgnited && barProgress < 1) barProgress = Math.min(1, barProgress + dt * 0.65);
+    const cx = barW * 0.5, baseY = barH * 0.78, peakY = barH * 0.34, lowY = barH * 0.86;
+    ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(barW * 0.10, baseY - 22);
+    ctx.bezierCurveTo(barW * 0.25, baseY - 22, barW * 0.30, peakY, cx - 20, peakY);
+    ctx.bezierCurveTo(cx + 45, peakY, barW * 0.62, lowY, barW * 0.90, lowY); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('Estado metaestable', barW * 0.20, baseY + 14);
+    ctx.fillText(barMode === 'wood' ? 'Barrera (fósforo)' : 'Barrera (gravedad)', cx - 10, peakY - 14);
+    ctx.fillText('Mayor entropía (calor / luz)', barW * 0.78, lowY - 34);
+    let bx, by;
+    if (!barIgnited) { bx = barW * 0.20 + Math.sin(t * 2.2) * 4; by = baseY - 34; }
+    else if (barProgress < 0.42) { const u = barProgress / 0.42; bx = barW * 0.20 + u * ((cx - 10) - barW * 0.20); by = (baseY - 34) + u * (peakY - 12 - (baseY - 34)); }
+    else { const u = (barProgress - 0.42) / 0.58; bx = (cx - 10) + u * (barW * 0.78 - (cx - 10)); by = (peakY - 12) + u * ((lowY - 14) - (peakY - 12)); }
+    const col = barMode === 'wood' ? '#fbbf24' : '#a78bfa';
+    const glow = ctx.createRadialGradient(bx, by, 4, bx, by, barIgnited ? 38 : 22);
+    glow.addColorStop(0, barIgnited ? '#ffffff' : col); glow.addColorStop(0.4, col); glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by, barIgnited ? 38 : 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (barIgnited && barProgress > 0.45) {
+      for (let i = 0; i < 8; i++) {
+        const ang = t * 2 + i * 0.8, dist = 18 + ((t * 40 + i * 11) % 36);
+        ctx.fillStyle = barMode === 'wood' ? 'rgba(251,191,36,0.7)' : 'rgba(56,189,248,0.8)';
+        ctx.beginPath(); ctx.arc(bx + Math.cos(ang) * dist, by + Math.sin(ang) * dist * 0.6, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  registerSim(cBar, () => { ({ ctx: barCtx, w: barW, h: barH } = setupCanvas(cBar)); }, drawBarrier);
+  $('btnModeWood').addEventListener('click', () => { barMode = 'wood'; barIgnited = false; barProgress = 0; $('btnModeWood').classList.add('active'); $('btnModeStar').classList.remove('active'); updateBarUI(); });
+  $('btnModeStar').addEventListener('click', () => { barMode = 'star'; barIgnited = false; barProgress = 0; $('btnModeStar').classList.add('active'); $('btnModeWood').classList.remove('active'); updateBarUI(); });
+  $('btnTriggerBarrier').addEventListener('click', () => { barIgnited = true; updateBarUI(); });
+  $('btnResetBarrier').addEventListener('click', () => { barIgnited = false; barProgress = 0; updateBarUI(); });
+  updateBarUI();
+
+  /* ============ SIM 12: LANDAUER ============ */
+  const KB = 1.380649e-23;
+  function ldUpdate() {
+    const T = +$('ldT').value; $('ldTVal').textContent = `${T} K`;
+    const e1 = KB * T * Math.LN2;
+    $('ld1').textContent = sci(e1) + ' J';
+    $('ldGB').textContent = sci(e1 * 8e9) + ' J';
+    $('ldChip').textContent = '~' + sci(e1 * 1e6, 0) + ' J/bit';
+  }
+  $('ldT').addEventListener('input', ldUpdate); ldUpdate();
+
+  /* ============ BUCLE PRINCIPAL, RESIZE, SCROLL SPY ============ */
+  let lastT = performance.now();
+  function mainLoop(ts) {
+    const dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts; globalTime += dt;
+    for (const s of SIMS) if (s.visible) s.draw(globalTime, dt);
+    requestAnimationFrame(mainLoop);
+  }
+  let lastW = window.innerWidth, rzT = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzT);
+    rzT = setTimeout(() => {
+      const widthChanged = window.innerWidth !== lastW; lastW = window.innerWidth;
+      SIMS.forEach(s => s.resize());
+      if (widthChanged) { gasDir = 1; setGasDir(1); initGas(); }
+    }, 120);
+  });
+  const navLinks = document.querySelectorAll('.nav-link');
+  const obs = new IntersectionObserver((entries) => entries.forEach(en => {
+    if (en.isIntersecting) navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${en.target.id}`));
+  }), { rootMargin: '-25% 0px -60% 0px' });
+  document.querySelectorAll('section.chapter').forEach(s => obs.observe(s));
+  requestAnimationFrame(mainLoop);
+})();
+</script>
+</body>
+</html>
